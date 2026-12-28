@@ -25,6 +25,6 @@ export class Achievement {
   @Column({ nullable: true })
   unlockedAt: Date;
 
-  @ManyToOne(() => User, (user) => user.achievements)
+  @ManyToOne(() => User, (user) => user.achievements, { onDelete: 'CASCADE' })
   user: User;
 }

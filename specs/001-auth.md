@@ -21,7 +21,7 @@
 | AC-AUTH-11 | Emails are not case-sensitive | Pass |
 | AC-AUTH-12 | On the web, opening a private page without a session leads to the login page | Pass |
 | AC-AUTH-13 | After logging in I return to the page I asked for, including its filters | **Fail** |
-| AC-AUTH-14 | An admin can delete a user together with their data | **Fail** (500) |
+| AC-AUTH-14 | An admin can delete a user together with their data | Pass |
 
 ## Proposed decisions
 

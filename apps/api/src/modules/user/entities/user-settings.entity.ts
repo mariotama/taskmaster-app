@@ -18,7 +18,7 @@ export class UserSettings {
   @Column({ default: true })
   enableNotifications: boolean;
 
-  @OneToOne(() => User, (user) => user.settings)
+  @OneToOne(() => User, (user) => user.settings, { onDelete: 'CASCADE' })
   @JoinColumn()
   user: User;
 

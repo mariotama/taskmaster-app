@@ -286,7 +286,7 @@ export class ShopService implements OnModuleInit {
    */
   async findAllEquipment(filters?: {
     type?: EquipmentType;
-    rarity?: string;
+    rarity?: Rarity;
     minLevel?: number;
   }): Promise<EquipmentResponseDto[]> {
     const whereCondition: {
@@ -300,7 +300,7 @@ export class ShopService implements OnModuleInit {
       whereCondition.type = filters.type;
     }
     if (filters?.rarity) {
-      whereCondition.rarity = filters.rarity as Rarity;
+      whereCondition.rarity = filters.rarity;
     }
     if (filters?.minLevel) {
       whereCondition.requiredLevel = filters.minLevel;
@@ -409,20 +409,7 @@ export class ShopService implements OnModuleInit {
       },
     });
 
-    return inventory.map((item) => ({
-      id: item.id,
-      isEquipped: item.isEquipped,
-      acquiredAt: item.acquiredAt,
-      userId,
-      equipment: {
-        id: item.equipment.id,
-        name: item.equipment.name,
-        icon: item.equipment.icon,
-        type: item.equipment.type,
-        rarity: item.equipment.rarity,
-        stats: item.equipment.stats,
-      },
-    }));
+    return inventory.map((item) => this.toResponse(item, userId));
   }
 
   /**
@@ -435,96 +422,65 @@ export class ShopService implements OnModuleInit {
     userId: number,
     equipmentId: number,
   ): Promise<UserEquipmentResponseDto> {
-    // Obtain user and level
-    const user = await this.userRepository.findOne({ where: { id: userId } });
+    return this.userRepository.manager.transaction(async (manager) => {
+      // Lock the user, so purchases sent at the same time run one by one
+      const user = await manager.findOne(User, {
+        where: { id: userId },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
 
-    // Obtain equipment
-    const equipment = await this.equipmentRepository.findOne({
-      where: { id: equipmentId },
-    });
+      const equipment = await manager.findOne(Equipment, {
+        where: { id: equipmentId },
+      });
 
-    if (!equipment) {
-      throw new NotFoundException('Equipment not found');
-    }
+      if (!equipment) {
+        throw new NotFoundException('Equipment not found');
+      }
 
-    // Verify if user already has the equipment
-    const existing = await this.userEquipmentRepository.findOne({
-      where: {
+      const owned = await manager.existsBy(UserEquipment, {
         user: { id: userId },
         equipment: { id: equipmentId },
-      },
+      });
+
+      if (owned) {
+        throw new BadRequestException('Equipment already in inventory');
+      }
+
+      if (user.level < equipment.requiredLevel) {
+        throw new ForbiddenException(
+          `Requires level ${equipment.requiredLevel}`,
+        );
+      }
+
+      // Fails if there are not enough coins
+      await this.walletService.removeCoins(
+        userId,
+        equipment.price,
+        `Equipment bought: ${equipment.name}`,
+        manager,
+      );
+
+      const userEquipment = await manager.save(
+        manager.create(UserEquipment, {
+          user: { id: userId },
+          equipment,
+          isEquipped: false,
+        }),
+      );
+
+      // Unlock the achievements earned with this purchase
+      await this.achievementService.checkAllAchievements(userId, manager);
+
+      return this.toResponse(userEquipment, userId);
     });
-
-    if (existing) {
-      throw new BadRequestException('Equipment already in inventory');
-    }
-
-    // Verify lvl required
-    if (user.level < equipment.requiredLevel) {
-      throw new ForbiddenException(`Requires level ${equipment.requiredLevel}`);
-    }
-
-    // Verify enough funds
-    const hasFunds = await this.walletService.hasSufficientFunds(
-      userId,
-      equipment.price,
-    );
-
-    if (!hasFunds) {
-      throw new BadRequestException('Insufficient funds');
-    }
-
-    // Transaction
-    await this.walletService.removeCoins(
-      userId,
-      equipment.price,
-      `Equipment bought: ${equipment.name}`,
-    );
-
-    // Add equipment to user's inventory
-    const userEquipment = this.userEquipmentRepository.create({
-      user: { id: userId },
-      equipment: { id: equipmentId },
-      isEquipped: false, // Unequipped by default
-    });
-
-    await this.userEquipmentRepository.save(userEquipment);
-
-    // Unlock the achievements earned with this purchase
-    await this.achievementService.checkAllAchievements(userId);
-
-    // Obtain complete data for response
-    const savedUserEquipment = await this.userEquipmentRepository.findOne({
-      where: { id: userEquipment.id },
-      relations: ['equipment'],
-    });
-
-    if (!savedUserEquipment) {
-      throw new NotFoundException('User equipment not found after saving');
-    }
-
-    return {
-      id: savedUserEquipment.id,
-      isEquipped: savedUserEquipment.isEquipped,
-      acquiredAt: savedUserEquipment.acquiredAt,
-      userId,
-      equipment: {
-        id: savedUserEquipment.equipment.id,
-        name: savedUserEquipment.equipment.name,
-        icon: savedUserEquipment.equipment.icon,
-        type: savedUserEquipment.equipment.type,
-        rarity: savedUserEquipment.equipment.rarity,
-        stats: savedUserEquipment.equipment.stats,
-      },
-    };
   }
 
   /**
-   * Equips an item for a user
+   * Equips an item for a user, unequipping any other of the same type
    * @param userId user id
    * @param userEquipmentId user equipment id
    * @returns equipment equipped
@@ -533,69 +489,34 @@ export class ShopService implements OnModuleInit {
     userId: number,
     userEquipmentId: number,
   ): Promise<UserEquipmentResponseDto> {
-    // Verify if item exists and belongs to user
-    const userEquipment = await this.userEquipmentRepository.findOne({
-      where: { id: userEquipmentId, user: { id: userId } },
-      relations: ['equipment'],
+    return this.userRepository.manager.transaction(async (manager) => {
+      // Lock the user, so two items of the same type are not equipped at once
+      await manager.findOne(User, {
+        where: { id: userId },
+        lock: { mode: 'pessimistic_write' },
+      });
+
+      // Verify if item exists and belongs to user
+      const inventory = await manager.find(UserEquipment, {
+        where: { user: { id: userId } },
+        relations: ['equipment'],
+      });
+      const userEquipment = inventory.find(({ id }) => id === userEquipmentId);
+
+      if (!userEquipment) {
+        throw new NotFoundException('Equipment not found in your inventory');
+      }
+
+      const sameType = inventory.filter(
+        ({ equipment }) => equipment.type === userEquipment.equipment.type,
+      );
+      for (const item of sameType) {
+        item.isEquipped = item === userEquipment;
+      }
+      await manager.save(sameType);
+
+      return this.toResponse(userEquipment, userId);
     });
-
-    if (!userEquipment) {
-      throw new NotFoundException('Equipment not found in your inventory');
-    }
-
-    // If its already equipped, do nothing
-    if (userEquipment.isEquipped) {
-      return {
-        id: userEquipment.id,
-        isEquipped: userEquipment.isEquipped,
-        acquiredAt: userEquipment.acquiredAt,
-        userId,
-        equipment: {
-          id: userEquipment.equipment.id,
-          name: userEquipment.equipment.name,
-          icon: userEquipment.equipment.icon,
-          type: userEquipment.equipment.type,
-          rarity: userEquipment.equipment.rarity,
-          stats: userEquipment.equipment.stats,
-        },
-      };
-    }
-
-    // Type of equipment
-    const equipmentType = userEquipment.equipment.type;
-
-    // Search and unequip equipped items
-    const equippedItems = await this.userEquipmentRepository.find({
-      where: {
-        user: { id: userId },
-        isEquipped: true,
-        equipment: { type: equipmentType },
-      },
-    });
-
-    for (const item of equippedItems) {
-      item.isEquipped = false;
-      await this.userEquipmentRepository.save(item);
-    }
-
-    // Equip new item
-    userEquipment.isEquipped = true;
-    await this.userEquipmentRepository.save(userEquipment);
-
-    return {
-      id: userEquipment.id,
-      isEquipped: userEquipment.isEquipped,
-      acquiredAt: userEquipment.acquiredAt,
-      userId,
-      equipment: {
-        id: userEquipment.equipment.id,
-        name: userEquipment.equipment.name,
-        icon: userEquipment.equipment.icon,
-        type: userEquipment.equipment.type,
-        rarity: userEquipment.equipment.rarity,
-        stats: userEquipment.equipment.stats,
-      },
-    };
   }
 
   /**
@@ -618,42 +539,10 @@ export class ShopService implements OnModuleInit {
       throw new NotFoundException('Equipment not found in your inventory');
     }
 
-    // If not equipped, do nothing
-    if (!userEquipment.isEquipped) {
-      return {
-        id: userEquipment.id,
-        isEquipped: userEquipment.isEquipped,
-        acquiredAt: userEquipment.acquiredAt,
-        userId,
-        equipment: {
-          id: userEquipment.equipment.id,
-          name: userEquipment.equipment.name,
-          icon: userEquipment.equipment.icon,
-          type: userEquipment.equipment.type,
-          rarity: userEquipment.equipment.rarity,
-          stats: userEquipment.equipment.stats,
-        },
-      };
-    }
-
-    // Unequip item
     userEquipment.isEquipped = false;
     await this.userEquipmentRepository.save(userEquipment);
 
-    return {
-      id: userEquipment.id,
-      isEquipped: userEquipment.isEquipped,
-      acquiredAt: userEquipment.acquiredAt,
-      userId,
-      equipment: {
-        id: userEquipment.equipment.id,
-        name: userEquipment.equipment.name,
-        icon: userEquipment.equipment.icon,
-        type: userEquipment.equipment.type,
-        rarity: userEquipment.equipment.rarity,
-        stats: userEquipment.equipment.stats,
-      },
-    };
+    return this.toResponse(userEquipment, userId);
   }
 
   /**
@@ -702,6 +591,21 @@ export class ShopService implements OnModuleInit {
       coinBonus,
       equippedItems: equippedItems.length,
       itemsByType,
+    };
+  }
+
+  private toResponse(
+    item: UserEquipment,
+    userId: number,
+  ): UserEquipmentResponseDto {
+    const { id, name, icon, type, rarity, stats } = item.equipment;
+
+    return {
+      id: item.id,
+      isEquipped: item.isEquipped,
+      acquiredAt: item.acquiredAt,
+      userId,
+      equipment: { id, name, icon, type, rarity, stats },
     };
   }
 }

@@ -43,7 +43,7 @@ export class Task {
   @CreateDateColumn()
   createdAt: Date;
 
-  @ManyToOne(() => User, (user) => user.tasks)
+  @ManyToOne(() => User, (user) => user.tasks, { onDelete: 'CASCADE' })
   user: User;
 
   @OneToMany(() => TaskCompletion, (completion) => completion.task)

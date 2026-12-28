@@ -103,12 +103,14 @@ export class WalletService {
    * @param userId user id
    * @param amount coin amount to add
    * @param description transaction description
+   * @param manager transaction to take part in (optional)
    * @returns updated wallet
    */
   async removeCoins(
     userId: number,
     amount: number,
     description: string,
+    manager: EntityManager = this.walletRepository.manager,
   ): Promise<WalletResponseDto> {
     // Validate positive amount
     if (amount <= 0) {
@@ -116,7 +118,7 @@ export class WalletService {
     }
 
     // Obtain wallet
-    const wallet = await this.walletRepository.findOne({
+    const wallet = await manager.findOne(Wallet, {
       where: { user: { id: userId } },
     });
 
@@ -131,7 +133,7 @@ export class WalletService {
 
     // Update balance
     wallet.coins -= amount;
-    await this.walletRepository.save(wallet);
+    await manager.save(wallet);
 
     // Register transaction
     await this.createTransaction(
@@ -139,6 +141,7 @@ export class WalletService {
       amount,
       description,
       TransactionType.EXPENSE,
+      manager,
     );
 
     return {
@@ -192,6 +195,26 @@ export class WalletService {
   }
 
   /**
+   * Adds up every transaction of a user
+   * @param userId user id
+   * @returns total income and expense
+   */
+  async getTotals(
+    userId: number,
+  ): Promise<{ totalIncome: number; totalExpense: number }> {
+    const sum = async (type: TransactionType) =>
+      (await this.transactionRepository.sum('amount', {
+        type,
+        wallet: { user: { id: userId } },
+      })) ?? 0;
+
+    return {
+      totalIncome: await sum(TransactionType.INCOME),
+      totalExpense: await sum(TransactionType.EXPENSE),
+    };
+  }
+
+  /**
    * Creates new transaction
    * @param walletId
    * @param amount
@@ -235,23 +258,5 @@ export class WalletService {
     });
 
     return this.walletRepository.save(wallet);
-  }
-
-  /**
-   * Verify if a user has enough coins
-   * @param userId user id
-   * @param amount amount to verify
-   * @returns true if the wallet has enough coins, false if not
-   */
-  async hasSufficientFunds(userId: number, amount: number): Promise<boolean> {
-    const wallet = await this.walletRepository.findOne({
-      where: { user: { id: userId } },
-    });
-
-    if (!wallet) {
-      throw new NotFoundException('Wallet not found');
-    }
-
-    return wallet.coins >= amount;
   }
 }

@@ -21,7 +21,7 @@ export class Wallet {
   @Column({ default: 0 })
   coins: number;
 
-  @OneToOne(() => User, (user) => user.wallet)
+  @OneToOne(() => User, (user) => user.wallet, { onDelete: 'CASCADE' })
   @JoinColumn()
   user: User;
 

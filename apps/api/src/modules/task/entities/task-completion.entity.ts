@@ -33,6 +33,6 @@ export class TaskCompletion {
   })
   task: Task;
 
-  @ManyToOne(() => User, { nullable: false })
+  @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   user: User;
 }
