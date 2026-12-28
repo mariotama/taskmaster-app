@@ -18,6 +18,11 @@ import { CommonModule } from './common/common.module';
 import { LoggingMiddleware } from './common/middleware/logging.middleware';
 import * as Joi from 'joi';
 
+const requiredWithoutUrl = Joi.string().when('DATABASE_URL', {
+  is: Joi.exist(),
+  otherwise: Joi.required(),
+});
+
 @Module({
   imports: [
     // Centralized configuration with validation
@@ -28,11 +33,13 @@ import * as Joi from 'joi';
           .valid('development', 'production', 'test')
           .default('development'),
         PORT: Joi.number().default(3000),
-        DB_HOST: Joi.string().required(),
+        // A hosted database gives one URL; otherwise each value is set apart
+        DATABASE_URL: Joi.string().uri({ scheme: ['postgres', 'postgresql'] }),
+        DB_HOST: requiredWithoutUrl,
         DB_PORT: Joi.number().default(5432),
-        DB_USERNAME: Joi.string().required(),
-        DB_PASSWORD: Joi.string().required(),
-        DB_NAME: Joi.string().required(),
+        DB_USERNAME: requiredWithoutUrl,
+        DB_PASSWORD: requiredWithoutUrl,
+        DB_NAME: requiredWithoutUrl,
 
         JWT_SECRET: Joi.string().required(),
         JWT_EXPIRATION: Joi.string().default('1d'),
@@ -42,6 +49,9 @@ import * as Joi from 'joi';
         ADMIN_PASSWORD: Joi.string().min(6),
 
         FRONTEND_URL: Joi.string().default('*'),
+
+        // Optional: folder with the built web, to serve it from the API
+        WEB_ROOT: Joi.string(),
       }),
     }),
 
@@ -51,6 +61,7 @@ import * as Joi from 'joi';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
+        url: configService.get('DATABASE_URL'),
         host: configService.get('DB_HOST'),
         port: configService.get<number>('DB_PORT'),
         username: configService.get('DB_USERNAME'),

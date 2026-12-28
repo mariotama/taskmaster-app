@@ -134,7 +134,7 @@ jobs:
           retention-days: 14
 
   cypress-tests:
-    name: Cypress tests
+    name: Cypress tests on the demo image
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -144,8 +144,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: cypress/package-lock.json
-      - name: Start the database, the API and the web
-        run: docker compose up --build --wait
+      - name: Start the demo image and a database
+        run: docker compose -f docker-compose.demo.yml up --build --wait
       - run: npm ci
         working-directory: cypress
       - run: npm run typecheck
@@ -153,9 +153,12 @@ jobs:
       # Chrome is already installed on the GitHub runner
       - run: npm test
         working-directory: cypress
-      - name: Show the API log
+        env:
+          WEB_URL: http://localhost:8080
+          API_URL: http://localhost:8080
+      - name: Show the app log
         if: failure()
-        run: docker compose logs api
+        run: docker compose -f docker-compose.demo.yml logs app
       - name: Upload the screenshots of failed tests
         if: failure()
         uses: actions/upload-artifact@v7
