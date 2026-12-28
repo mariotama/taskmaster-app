@@ -32,7 +32,7 @@ export class TaskController {
 
   /**
    * Create new task
-   * @param user actual user
+   * @param user current user
    * @param createTaskDto task data
    * @returns created task
    */
@@ -46,7 +46,7 @@ export class TaskController {
 
   /**
    * Obtain all tasks from user with optional filters
-   * @param user actual user
+   * @param user current user
    * @param type filter type (optional)
    * @param isCompleted filter if is completed (optional)
    * @returns task list
@@ -64,7 +64,7 @@ export class TaskController {
 
   /**
    * Obtains specific task
-   * @param user actual user
+   * @param user current user
    * @param id task id
    * @returns found task
    */
@@ -78,7 +78,7 @@ export class TaskController {
 
   /**
    * Updates existing task
-   * @param user actual user
+   * @param user current user
    * @param id task id
    * @param updateTaskDto data to update
    * @returns updated task
@@ -94,7 +94,7 @@ export class TaskController {
 
   /**
    * Deletes a task
-   * @param user actual user
+   * @param user current user
    * @param id task id
    * @returns confirm message
    */
@@ -107,14 +107,14 @@ export class TaskController {
     return {
       success,
       message: success
-        ? 'Tarea eliminada correctamente'
-        : 'No se pudo eliminar la tarea',
+        ? 'Task deleted successfully'
+        : 'The task could not be deleted',
     };
   }
 
   /**
    * Mark task as completed and recieve rewards
-   * @param user actual user
+   * @param user current user
    * @param id task id
    * @returns progression result (coins and xp gained)
    */
@@ -128,7 +128,7 @@ export class TaskController {
 
   /**
    * Obtains historic of completed tasks
-   * @param user actual user
+   * @param user current user
    * @param page numpage
    * @param limit elements per page
    * @returns complete paged historic
@@ -144,7 +144,7 @@ export class TaskController {
 
   /**
    * Obtains completed tasks stats
-   * @param user actual user
+   * @param user current user
    * @returns tasks stats
    */
   @Get('stats/summary')
@@ -154,7 +154,7 @@ export class TaskController {
 
   /**
    * Resets daily tasks
-   * @param user actual user
+   * @param user current user
    * @returns daily tasks
    */
   @Post('reset-daily')

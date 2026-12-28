@@ -36,41 +36,41 @@ export class EquipmentStatsDto {
  */
 export class CreateEquipmentDto {
   @IsString()
-  @IsNotEmpty({ message: 'El nombre del equipamiento es obligatorio' })
+  @IsNotEmpty({ message: 'Equipment name is mandatory' })
   name: string;
 
   @IsString()
-  @IsNotEmpty({ message: 'La descripción del equipamiento es obligatoria' })
+  @IsNotEmpty({ message: 'Equipment description is mandatory' })
   description: string;
 
   @IsString()
-  @IsNotEmpty({ message: 'El ícono del equipamiento es obligatorio' })
+  @IsNotEmpty({ message: 'Equipment icon is mandatory' })
   icon: string;
 
   @IsEnum(EquipmentType, {
-    message: 'El tipo debe ser HEAD, BODY, o ACCESSORY',
+    message: 'Type must be HEAD, BODY or ACCESSORY',
   })
-  @IsNotEmpty({ message: 'El tipo de equipamiento es obligatorio' })
+  @IsNotEmpty({ message: 'Equipment type is mandatory' })
   type: EquipmentType;
 
-  @IsEnum(Rarity, { message: 'La rareza debe ser COMMON, RARE, o EPIC' })
-  @IsNotEmpty({ message: 'La rareza del equipamiento es obligatoria' })
+  @IsEnum(Rarity, { message: 'Rarity must be COMMON, RARE or EPIC' })
+  @IsNotEmpty({ message: 'Equipment rarity is mandatory' })
   rarity: Rarity;
 
   @IsNumber()
-  @IsPositive({ message: 'El precio debe ser mayor a cero' })
-  @IsNotEmpty({ message: 'El precio es obligatorio' })
+  @IsPositive({ message: 'Price must be greater than 0' })
+  @IsNotEmpty({ message: 'Price is mandatory' })
   price: number;
 
   @IsObject()
   @ValidateNested()
   @Type(() => EquipmentStatsDto)
-  @IsNotEmpty({ message: 'Las estadísticas son obligatorias' })
+  @IsNotEmpty({ message: 'Stats are mandatory' })
   stats: EquipmentStatsDto;
 
   @IsNumber()
   @Min(1)
-  @IsNotEmpty({ message: 'El nivel requerido es obligatorio' })
+  @IsNotEmpty({ message: 'Required level is mandatory' })
   requiredLevel: number;
 }
 

@@ -6,16 +6,16 @@ import { TransactionType } from '../../../shared/enums/transaction-type.enum';
  */
 export class CreateTransactionDto {
   @IsNumber()
-  @Min(1, { message: 'El monto debe ser mayor a cero' })
-  @IsNotEmpty({ message: 'El monto es obligatorio' })
+  @Min(1, { message: 'Amount must be greater than 0' })
+  @IsNotEmpty({ message: 'Amount is mandatory' })
   amount: number;
 
   @IsString()
-  @IsNotEmpty({ message: 'La descripción es obligatoria' })
+  @IsNotEmpty({ message: 'Description is mandatory' })
   description: string;
 
-  @IsEnum(TransactionType, { message: 'El tipo debe ser INCOME o EXPENSE' })
-  @IsNotEmpty({ message: 'El tipo de transacción es obligatorio' })
+  @IsEnum(TransactionType, { message: 'Type must be INCOME or EXPENSE' })
+  @IsNotEmpty({ message: 'Transaction type is mandatory' })
   type: TransactionType;
 }
 

@@ -120,7 +120,7 @@ export class TaskListComponent implements OnInit {
             (completion) => completion.task.id
           );
 
-          console.log('Tareas completadas hoy:', this.completedTodayIds);
+          console.log('Tasks completed today:', this.completedTodayIds);
         },
         error: (error) => {
           console.error('Error loading today completions', error);

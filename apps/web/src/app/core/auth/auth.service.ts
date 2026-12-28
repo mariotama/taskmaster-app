@@ -95,7 +95,7 @@ export class AuthService {
    * Fix for the xp bar was not updating...
    */
   updateUserInfo(userUpdates: Partial<User>): void {
-    // Obtain actual user
+    // Obtain current user
     const currentUserValue = this.currentUser();
 
     if (currentUserValue) {

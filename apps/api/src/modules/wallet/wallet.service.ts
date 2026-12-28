@@ -109,7 +109,7 @@ export class WalletService {
   ): Promise<WalletResponseDto> {
     // Validate positive amount
     if (amount <= 0) {
-      throw new BadRequestException('La cantidad debe ser mayor que cero');
+      throw new BadRequestException('Amount must be greater than 0');
     }
 
     // Obtain wallet
@@ -118,12 +118,12 @@ export class WalletService {
     });
 
     if (!wallet) {
-      throw new NotFoundException('Billetera no encontrada');
+      throw new NotFoundException('Wallet not found');
     }
 
     // Verify enough coins
     if (wallet.coins < amount) {
-      throw new BadRequestException('Fondos insuficientes');
+      throw new BadRequestException('Insufficient funds');
     }
 
     // Update balance
@@ -163,7 +163,7 @@ export class WalletService {
     });
 
     if (!wallet) {
-      throw new NotFoundException('Billetera no encontrada');
+      throw new NotFoundException('Wallet not found');
     }
 
     // Search paged transactions

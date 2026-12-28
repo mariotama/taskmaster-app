@@ -88,7 +88,7 @@ export class AuthService {
     // Generate JWT token
     const token = this.generateToken(user.id, user.email);
 
-    // Crear DTO de respuesta
+    // Create response DTO
     const userResponse = new UserResponseDto(user);
 
     // Return auth response
@@ -99,16 +99,16 @@ export class AuthService {
   }
 
   /**
-   * Valida un usuario a partir del payload del token JWT
-   * @param payload Payload del token JWT
-   * @returns Usuario validado
-   * @throws UnauthorizedException si el usuario no existe
+   * Validates a user from the JWT payload
+   * @param payload JWT payload
+   * @returns validated user
+   * @throws UnauthorizedException if the user doesn't exist
    */
   async validateUser(payload: JwtPayload): Promise<UserResponseDto> {
     const user = await this.userService.findById(payload.sub);
 
     if (!user) {
-      throw new UnauthorizedException('Usuario no encontrado');
+      throw new UnauthorizedException('User not found');
     }
 
     return user;

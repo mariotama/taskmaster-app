@@ -160,7 +160,7 @@ export class UserService {
    * Update lvl and user XP
    * @param id user ID
    * @param level new level
-   * @param currentXp actual XP
+   * @param currentXp current XP
    * @param xpToNextLevel needed XP for next level
    * @returns updated user
    */

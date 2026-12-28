@@ -23,7 +23,7 @@ export class AchievementController {
 
   /**
    * Obtains all user's achievements
-   * @param user actual user
+   * @param user current user
    * @returns achievement list
    */
   @Get()
@@ -34,7 +34,7 @@ export class AchievementController {
   /**
    * Verifies all user's achievements
    * After an important event
-   * @param user actual user
+   * @param user current user
    * @returns Unlocked achievements (if)
    */
   @Post('check')
@@ -56,7 +56,7 @@ export class AchievementController {
 
   /**
    * Obtains stats progress
-   * @param user actual user
+   * @param user current user
    * @returns Achievements stats
    */
   @Get('stats')
@@ -66,7 +66,7 @@ export class AchievementController {
 
   /**
    * Obtains specific achievement
-   * @param user actual user
+   * @param user current user
    * @param id achievement id
    * @returns Achievement found
    */

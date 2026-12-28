@@ -6,15 +6,15 @@ import { Expose } from 'class-transformer';
  */
 export class CreateAchievementDto {
   @IsString()
-  @IsNotEmpty({ message: 'El nombre del logro es obligatorio' })
+  @IsNotEmpty({ message: 'Achievement name is mandatory' })
   name: string;
 
   @IsString()
-  @IsNotEmpty({ message: 'La descripción del logro es obligatoria' })
+  @IsNotEmpty({ message: 'Achievement description is mandatory' })
   description: string;
 
   @IsString()
-  @IsNotEmpty({ message: 'El ícono del logro es obligatorio' })
+  @IsNotEmpty({ message: 'Achievement icon is mandatory' })
   icon: string;
 }
 

@@ -276,7 +276,7 @@ export class ProgressionService {
   }
 
   calculateXpForNextLevel(currentLevel: number): number {
-    // Formula:  100 * actual level
+    // Formula:  100 * current level
     // This formula can be adjusted for higher levels
     return 100 * currentLevel;
   }
