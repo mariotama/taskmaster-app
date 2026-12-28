@@ -34,6 +34,10 @@ export class CreateUserDto {
   @IsOptional()
   profileImageUrl?: string;
 
+  @IsString()
+  @IsOptional()
+  timezone?: string;
+
   @IsOptional()
   level?: number;
 

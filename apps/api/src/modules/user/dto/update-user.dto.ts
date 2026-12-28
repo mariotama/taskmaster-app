@@ -1,6 +1,7 @@
 import {
   IsEmail,
   IsString,
+  IsTimeZone,
   MinLength,
   Matches,
   IsOptional,
@@ -37,7 +38,9 @@ export class UpdateUserDto {
   @IsOptional()
   profileImageUrl?: string;
 
-  @IsString()
+  @IsTimeZone({
+    message: 'Time zone must be a valid name, such as Europe/Madrid',
+  })
   @IsOptional()
   timezone?: string;
 }

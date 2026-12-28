@@ -17,11 +17,9 @@ import { AchievementModule } from './modules/achievement/achievement.module';
 import { CommonModule } from './common/common.module';
 import { LoggingMiddleware } from './common/middleware/logging.middleware';
 import * as Joi from 'joi';
-import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
-    ScheduleModule.forRoot(),
     // Centralized configuration with validation
     ConfigModule.forRoot({
       isGlobal: true,

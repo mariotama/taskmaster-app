@@ -1,7 +1,9 @@
 import {
   IsEmail,
   IsNotEmpty,
+  IsOptional,
   IsString,
+  IsTimeZone,
   Matches,
   MinLength,
 } from 'class-validator';
@@ -30,4 +32,10 @@ export class RegisterDto {
   })
   @IsNotEmpty({ message: 'Password is mandatory' })
   password: string;
+
+  @IsTimeZone({
+    message: 'Time zone must be a valid name, such as Europe/Madrid',
+  })
+  @IsOptional()
+  timezone?: string;
 }

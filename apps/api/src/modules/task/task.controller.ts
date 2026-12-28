@@ -19,10 +19,8 @@ import { User } from '../user/entities/user.entity';
 import { TaskType } from 'src/shared/enums/task-type.enum';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { ProgressionResult } from 'src/shared/interfaces/progression-result.interface';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { UserRole } from 'src/shared/enums/user-role.enum';
 
 /**
  * Controller for tasks
@@ -139,8 +137,7 @@ export class TaskController {
   @Get('history/completions')
   async getCompletionHistory(
     @CurrentUser() user: User,
-    @Query('page', new ParseIntPipe({ optional: true })) page = 1,
-    @Query('limit', new ParseIntPipe({ optional: true })) limit = 10,
+    @Query() { page, limit }: PaginationDto,
   ) {
     return this.taskService.getCompletionHistory(user.id, page, limit);
   }
@@ -153,17 +150,5 @@ export class TaskController {
   @Get('stats/summary')
   async getTaskStatistics(@CurrentUser() user: User) {
     return this.taskService.getTaskStatistics(user.id);
-  }
-
-  /**
-   * Resets daily tasks
-   * @param user current user
-   * @returns daily tasks
-   */
-  @Post('reset-daily')
-  @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN)
-  async resetDailyTasks() {
-    return this.taskService.forceResetDailyTasks();
   }
 }

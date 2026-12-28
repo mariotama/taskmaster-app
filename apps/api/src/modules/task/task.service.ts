@@ -5,16 +5,15 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './entities/task.entity';
-import { In, Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { TaskCompletion } from './entities/task-completion.entity';
 import { User } from '../user/entities/user.entity';
 import { ProgressionService } from 'src/common/progression/progression.service';
-import { WalletService } from '../wallet/wallet.service';
+import { isSameDay } from 'src/common/dates/is-same-day';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { TaskType } from 'src/shared/enums/task-type.enum';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { ProgressionResult } from 'src/shared/interfaces/progression-result.interface';
-import { Cron } from '@nestjs/schedule';
 import { UserSettings } from '../user/entities/user-settings.entity';
 
 /**
@@ -31,9 +30,6 @@ export class TaskService {
     @InjectRepository(User)
     private userRepository: Repository<User>,
     private progressionService: ProgressionService,
-    private walletService: WalletService,
-    @InjectRepository(UserSettings)
-    private userSettingsRepository: Repository<UserSettings>,
   ) {}
 
   /**
@@ -153,143 +149,84 @@ export class TaskService {
 
   /**
    * Mark task as completed and give rewards
+   * Everything happens in one transaction: if a step fails, nothing changes
    * @param id task id
    * @param userId user id
    * @returns result of XP progression and coins gained
    */
   async completeTask(id: number, userId: number): Promise<ProgressionResult> {
-    try {
-      const task = await this.findOne(id, userId);
+    return this.taskRepository.manager.transaction(async (manager) => {
+      // Lock the user, so completions sent at the same time run one by one
+      // and each one sees the result of the previous one
+      await manager.findOne(User, {
+        where: { id: userId },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-      if (task.isCompleted && task.type === TaskType.MISSION) {
+      const task = await manager.findOne(Task, {
+        where: { id, user: { id: userId } },
+      });
+
+      if (!task) {
+        throw new NotFoundException('Task not found');
+      }
+
+      if (task.type === TaskType.MISSION && task.isCompleted) {
         throw new BadRequestException('This task is already completed');
       }
 
-      if (task.type === TaskType.DAILY) {
-        console.log(`Checking if daily task ${id} was already completed today`);
-
-        const completedToday = await this.taskCompletionRepository
-          .createQueryBuilder('completion')
-          .innerJoinAndSelect('completion.task', 'task')
-          .where('task.id = :taskId', { taskId: id })
-          .andWhere('completion.userId = :userId', { userId })
-          .andWhere('DATE(completion.completedAt) = CURRENT_DATE')
-          .getOne();
-
-        if (completedToday) {
-          console.log('Task already completed today:', completedToday);
-          throw new BadRequestException(
-            'This task was already completed today',
-          );
-        }
+      if (
+        task.type === TaskType.DAILY &&
+        (await this.wasCompletedToday(id, userId, manager))
+      ) {
+        throw new BadRequestException('This task was already completed today');
       }
 
-      const completion = this.taskCompletionRepository.create({
-        task: { id },
-        user: { id: userId },
-        xpEarned: task.xpReward,
-        coinsEarned: task.coinReward,
-      });
+      await manager.save(
+        manager.create(TaskCompletion, {
+          task: { id },
+          user: { id: userId },
+          xpEarned: task.xpReward,
+          coinsEarned: task.coinReward,
+        }),
+      );
 
-      await this.taskCompletionRepository.save(completion);
-
-      // Update missions as completed
       if (task.type === TaskType.MISSION) {
-        await this.taskRepository.update({ id }, { isCompleted: true });
+        await manager.update(Task, { id }, { isCompleted: true });
       }
 
-      // Give XP and coins
-      const progressionResult =
-        await this.progressionService.addExperienceAndCoins(
-          userId,
-          task.xpReward,
-          task.coinReward,
-          `Task completed: ${task.title}`,
-        );
-
-      return progressionResult;
-    } catch (error) {
-      console.error('Error completing task:', error);
-      throw error;
-    }
+      return this.progressionService.addExperienceAndCoins(
+        userId,
+        task.xpReward,
+        task.coinReward,
+        `Task completed: ${task.title}`,
+        manager,
+      );
+    });
   }
 
   /**
-   * Restart daily tasks for all users in a specific timezone
-   * @param timezone user's timezone
+   * Tells if a task was completed today, in the user's time zone
    */
-  async resetDailyTasksForTimezone(timezone: string): Promise<void> {
-    try {
-      // Find all users in the specified timezone
-      const users = await this.userRepository.find({
-        relations: ['settings'],
-        where: { settings: { timezone } },
-      });
+  private async wasCompletedToday(
+    taskId: number,
+    userId: number,
+    manager: EntityManager,
+  ): Promise<boolean> {
+    const last = await manager.findOne(TaskCompletion, {
+      where: { task: { id: taskId } },
+      order: { completedAt: 'DESC' },
+    });
 
-      const userIds = users.map((user) => user.id);
-
-      if (userIds.length === 0) {
-        return; // There are no users in this timezone
-      }
-
-      // Find all daily tasks for these users
-      const dailyTasks = await this.taskRepository.find({
-        where: {
-          type: TaskType.DAILY,
-          user: { id: In(userIds) },
-        },
-      });
-
-      console.log(
-        `Reseted ${dailyTasks.length} daily tasks ${userIds.length} users in timezone ${timezone}`,
-      );
-    } catch (error) {
-      console.error(`Error ${timezone}:`, error);
-      throw error;
+    if (!last) {
+      return false;
     }
-  }
 
-  // Cron jobs to reset daily tasks for different timezones
-  // Reset UTC
-  @Cron('0 0 * * *', { timeZone: 'UTC' })
-  async resetTasksUTC(): Promise<void> {
-    console.log('Running task reset for UTC');
-    await this.resetDailyTasksForTimezone('UTC');
-  }
+    const settings = await manager.findOne(UserSettings, {
+      where: { user: { id: userId } },
+    });
 
-  // Reset America/New_York (EST/EDT)
-  @Cron('0 0 * * *', { timeZone: 'America/New_York' })
-  async resetTasksEST(): Promise<void> {
-    console.log('Running task reset for EST');
-    await this.resetDailyTasksForTimezone('America/New_York');
-  }
-
-  // Reset Europe/Madrid (CET/CEST)
-  @Cron('0 0 * * *', { timeZone: 'Europe/Madrid' })
-  async resetTasksCET(): Promise<void> {
-    console.log('Running task reset for CET');
-    await this.resetDailyTasksForTimezone('Europe/Madrid');
-  }
-
-  // MANUAL RESET
-  async forceResetDailyTasks(): Promise<{ success: boolean; message: string }> {
-    try {
-      const timezones = ['UTC', 'America/New_York', 'Europe/Madrid'];
-
-      for (const tz of timezones) {
-        await this.resetDailyTasksForTimezone(tz);
-      }
-
-      return {
-        success: true,
-        message: 'Daily tasks reset successfully',
-      };
-    } catch (error) {
-      return {
-        success: false,
-        message: 'Error: ' + error,
-      };
-    }
+    return isSameDay(last.completedAt, new Date(), settings?.timezone ?? 'UTC');
   }
 
   /**

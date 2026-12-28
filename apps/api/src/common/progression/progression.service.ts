@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { UserEquipment } from 'src/modules/shop/entities/user-equipment.entity';
 import { User } from 'src/modules/user/entities/user.entity';
 import { TaskCompletion } from 'src/modules/task/entities/task-completion.entity';
@@ -18,10 +18,6 @@ export class ProgressionService {
     private userRepository: Repository<User>,
     @InjectRepository(UserEquipment)
     private userEquipmentRepository: Repository<UserEquipment>,
-    @InjectRepository(TaskCompletion)
-    private taskCompletionRepository: Repository<TaskCompletion>,
-    @InjectRepository(Achievement)
-    private achievementRepository: Repository<Achievement>,
     private userService: UserService,
     private walletService: WalletService,
     private achievementService: AchievementService,
@@ -30,18 +26,17 @@ export class ProgressionService {
   /**
    * Add experience and coins to user
    * Applies equipment bonus and handles levelups
+   * @param manager transaction to take part in
    */
   async addExperienceAndCoins(
     userId: number,
     xpAmount: number,
     coinsAmount: number,
     transactionDescription: string,
+    manager: EntityManager,
   ): Promise<ProgressionResult> {
     // Obtain user
-    const user = await this.userRepository.findOne({
-      where: { id: userId },
-      relations: ['wallet'],
-    });
+    const user = await manager.findOne(User, { where: { id: userId } });
 
     if (!user) {
       throw new NotFoundException('User not found.');
@@ -70,14 +65,17 @@ export class ProgressionService {
     }
 
     // Save changes on user
-    await this.userRepository.save(user);
+    await manager.save(user);
 
-    // Add coins via WalletService
-    await this.walletService.addCoins(
-      userId,
-      adjustedCoins,
-      transactionDescription,
-    );
+    // Add coins via WalletService, which rejects an amount of 0
+    if (adjustedCoins > 0) {
+      await this.walletService.addCoins(
+        userId,
+        adjustedCoins,
+        transactionDescription,
+        manager,
+      );
+    }
 
     // Check and potentially unlock achievements
     const unlockedAchievements = await this.checkProgressAchievements(
@@ -86,6 +84,7 @@ export class ProgressionService {
       adjustedCoins,
       user.level,
       leveledUp,
+      manager,
     );
 
     // Return result
@@ -114,6 +113,7 @@ export class ProgressionService {
     coinsGained: number,
     currentLevel: number,
     leveledUp: boolean,
+    manager: EntityManager,
   ): Promise<Achievement[]> {
     const unlockedAchievements: Achievement[] = [];
 
@@ -122,27 +122,30 @@ export class ProgressionService {
       const levelAchievements = await this.checkLevelAchievements(
         userId,
         currentLevel,
+        manager,
       );
       unlockedAchievements.push(...levelAchievements);
     }
 
     // Task completion achievements
-    const completedTasksCount = await this.taskCompletionRepository.count({
+    const completedTasksCount = await manager.count(TaskCompletion, {
       where: { user: { id: userId } },
     });
     const taskAchievements = await this.checkTaskAchievements(
       userId,
       completedTasksCount,
+      manager,
     );
     unlockedAchievements.push(...taskAchievements);
 
     // Equipment collection achievements
-    const userEquipmentCount = await this.userEquipmentRepository.count({
+    const userEquipmentCount = await manager.count(UserEquipment, {
       where: { user: { id: userId } },
     });
     const equipmentAchievements = await this.checkEquipmentAchievements(
       userId,
       userEquipmentCount,
+      manager,
     );
     unlockedAchievements.push(...equipmentAchievements);
 
@@ -155,13 +158,14 @@ export class ProgressionService {
   private async checkLevelAchievements(
     userId: number,
     currentLevel: number,
+    manager: EntityManager,
   ): Promise<Achievement[]> {
     const levelAchievementLevels = [5, 10, 25, 50];
     const unlockedAchievements: Achievement[] = [];
 
     for (const level of levelAchievementLevels) {
       if (currentLevel >= level) {
-        const achievement = await this.achievementRepository.findOne({
+        const achievement = await manager.findOne(Achievement, {
           where: {
             user: { id: userId },
             name: `Level ${level} Master`,
@@ -172,7 +176,7 @@ export class ProgressionService {
         if (achievement) {
           achievement.isUnlocked = true;
           achievement.unlockedAt = new Date();
-          await this.achievementRepository.save(achievement);
+          await manager.save(achievement);
           unlockedAchievements.push(achievement);
         }
       }
@@ -187,13 +191,14 @@ export class ProgressionService {
   private async checkTaskAchievements(
     userId: number,
     completedTasksCount: number,
+    manager: EntityManager,
   ): Promise<Achievement[]> {
     const taskAchievementThresholds = [10, 50, 100, 500];
     const unlockedAchievements: Achievement[] = [];
 
     for (const count of taskAchievementThresholds) {
       if (completedTasksCount >= count) {
-        const achievement = await this.achievementRepository.findOne({
+        const achievement = await manager.findOne(Achievement, {
           where: {
             user: { id: userId },
             name: `Task Champion ${count}`,
@@ -204,7 +209,7 @@ export class ProgressionService {
         if (achievement) {
           achievement.isUnlocked = true;
           achievement.unlockedAt = new Date();
-          await this.achievementRepository.save(achievement);
+          await manager.save(achievement);
           unlockedAchievements.push(achievement);
         }
       }
@@ -219,13 +224,14 @@ export class ProgressionService {
   private async checkEquipmentAchievements(
     userId: number,
     equipmentCount: number,
+    manager: EntityManager,
   ): Promise<Achievement[]> {
     const equipmentAchievementThresholds = [5, 15];
     const unlockedAchievements: Achievement[] = [];
 
     for (const count of equipmentAchievementThresholds) {
       if (equipmentCount >= count) {
-        const achievement = await this.achievementRepository.findOne({
+        const achievement = await manager.findOne(Achievement, {
           where: {
             user: { id: userId },
             name: `Equipment Collector ${count}`,
@@ -236,7 +242,7 @@ export class ProgressionService {
         if (achievement) {
           achievement.isUnlocked = true;
           achievement.unlockedAt = new Date();
-          await this.achievementRepository.save(achievement);
+          await manager.save(achievement);
           unlockedAchievements.push(achievement);
         }
       }

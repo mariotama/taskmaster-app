@@ -47,6 +47,7 @@ export class AuthService {
       email: registerDto.email,
       username: registerDto.username,
       password: hashedPassword,
+      timezone: registerDto.timezone,
     });
 
     // Initialize achievements for new user

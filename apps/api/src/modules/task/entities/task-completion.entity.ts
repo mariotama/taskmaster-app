@@ -17,7 +17,7 @@ export class TaskCompletion {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: 'timestamptz' })
   completedAt: Date;
 
   @Column({ default: 0 })
