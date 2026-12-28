@@ -230,7 +230,7 @@ export class AchievementService implements OnModuleInit {
     });
 
     if (!achievement) {
-      throw new NotFoundException('Logro no encontrado');
+      throw new NotFoundException('Achievement not found');
     }
 
     return new AchievementResponseDto({
@@ -252,7 +252,7 @@ export class AchievementService implements OnModuleInit {
     // Verify if user exist
     const user = await this.userRepository.findOne({ where: { id: userId } });
     if (!user) {
-      throw new NotFoundException('Usuario no encontrado');
+      throw new NotFoundException('User not found');
     }
 
     // Create achievements for user based on definitions
@@ -272,7 +272,7 @@ export class AchievementService implements OnModuleInit {
   /**
    * Verify achievements related to lvl
    * @param userId user id
-   * @param level actual user level
+   * @param level current user level
    * @returns achievements unlocked (if)
    */
   async checkLevelAchievements(
@@ -352,7 +352,7 @@ export class AchievementService implements OnModuleInit {
         await this.walletService.addCoins(
           userId,
           50, // Base reward
-          `Logro desbloqueado: ${achievement.name}`,
+          `Achievement unlocked: ${achievement.name}`,
         );
       }
     }
@@ -402,7 +402,7 @@ export class AchievementService implements OnModuleInit {
         await this.walletService.addCoins(
           userId,
           50, // Base reward
-          `Logro desbloqueado: ${achievement.name}`,
+          `Achievement unlocked: ${achievement.name}`,
         );
       }
     }
@@ -424,7 +424,7 @@ export class AchievementService implements OnModuleInit {
     });
 
     if (!user) {
-      throw new NotFoundException('Usuario no encontrado');
+      throw new NotFoundException('User not found');
     }
 
     // Verify all types of achievements

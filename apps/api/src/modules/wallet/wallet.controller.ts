@@ -24,8 +24,8 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 export class WalletController {
   constructor(private readonly walletService: WalletService) {}
 
-  /**Obtains wallet from actual user
-   * @param user actual user
+  /**Obtains wallet from current user
+   * @param user current user
    * @returns wallet with coins
    */
   @Get()
@@ -35,7 +35,7 @@ export class WalletController {
 
   /**
    * Obtains transaction historic
-   * @param user actual user
+   * @param user current user
    * @param page numpage
    * @param limit elements epr page
    * @returns transaction historic paged
@@ -51,7 +51,7 @@ export class WalletController {
 
   /**
    * Obtains economic activity summary
-   * @param user actual user
+   * @param user current user
    * @returns economic summary
    */
   @Get('summary')
@@ -59,7 +59,7 @@ export class WalletController {
     // Obtains wallet
     const wallet = await this.walletService.getWallet(user.id);
 
-    // Las 5 user transactions
+    // Last 5 user transactions
     const { transactions } = await this.walletService.getTransactionHistory(
       user.id,
       1,

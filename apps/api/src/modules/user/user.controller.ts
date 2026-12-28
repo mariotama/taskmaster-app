@@ -36,7 +36,7 @@ export class UserController {
   }
 
   /**
-   * Updates the actual user profile
+   * Updates the current user profile
    * @param user user obtained from JWT token
    * @param updateUserDto data to update
    * @returns updated profile
@@ -102,7 +102,7 @@ export class UserController {
     await this.userService.remove(id);
     return {
       success: true,
-      message: `Usuario con ID ${id} eliminado correctamente`,
+      message: `User with ID ${id} deleted successfully`,
     };
   }
 }

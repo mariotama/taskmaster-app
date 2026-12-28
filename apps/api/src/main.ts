@@ -53,7 +53,7 @@ async function bootstrap() {
   // Init server
   const port = configService.get<number>('PORT', 3000);
   await app.listen(port);
-  console.log(`Aplicación ejecutándose en: http://localhost:${port}`);
-  console.log(`Documentación disponible en: http://localhost:${port}/api/docs`);
+  console.log(`Application running at: http://localhost:${port}`);
+  console.log(`API docs available at: http://localhost:${port}/api/docs`);
 }
 bootstrap();

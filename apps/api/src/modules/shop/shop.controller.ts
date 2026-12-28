@@ -28,7 +28,7 @@ export class ShopController {
 
   /**
    * Obtains equipment available for user
-   * @param user actual user
+   * @param user current user
    * @returns avaiable equipment list
    */
   @Get()
@@ -81,7 +81,7 @@ export class ShopController {
 
   /**
    * Obtains user inventory
-   * @param user actual user
+   * @param user current user
    * @returns equipment inventory
    */
   @Get('inventory')
@@ -93,7 +93,7 @@ export class ShopController {
 
   /**
    * Buys item for user
-   * @param user actual user
+   * @param user current user
    * @param equipmentId equipment id from shop
    * @returns bought equipment
    */
@@ -107,9 +107,9 @@ export class ShopController {
 
   /**
    * Equips inventory item
-   * @param user actual user
+   * @param user current user
    * @param userEquipmentId equipment id from inventory
-   * @returns Equipamiento equipado
+   * @returns equipped item
    */
   @Post('equip/:userEquipmentId')
   async equipItem(
@@ -121,7 +121,7 @@ export class ShopController {
 
   /**
    * Unequips an item
-   * @param user actual user
+   * @param user current user
    * @param userEquipmentId inventory equipment id
    * @returns Unequiped item
    */
@@ -135,7 +135,7 @@ export class ShopController {
 
   /**
    * Stats from active equipment
-   * @param user actual user
+   * @param user current user
    * @returns equipment stats
    */
   @Get('stats')

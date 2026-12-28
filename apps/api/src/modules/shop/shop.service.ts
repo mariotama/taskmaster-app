@@ -142,10 +142,10 @@ export class ShopService implements OnModuleInit {
    */
   async onModuleInit() {
     try {
-      // Verificar si ya existe equipamiento en la base de datos
+      // Check if there is already equipment in the database
       const count = await this.equipmentRepository.count();
 
-      // Si no hay equipamiento, inicializarlo
+      // If there is none, initialize it
       if (count === 0) {
         console.log('Initializing equipment catalog...');
         await this.initializeEquipment();
@@ -163,7 +163,7 @@ export class ShopService implements OnModuleInit {
    */
   private async initializeEquipment() {
     try {
-      // Crear y guardar cada pieza de equipamiento definida
+      // Create and save every defined piece of equipment
       const equipment = this.equipmentDefinitions.map((def) =>
         this.equipmentRepository.create(def),
       );
@@ -181,11 +181,11 @@ export class ShopService implements OnModuleInit {
    * Useful for adding new equipment definitions
    */
   async updateEquipmentCatalog() {
-    // Obtener todo el equipamiento existente
+    // Get all existing equipment
     const existingEquipment = await this.equipmentRepository.find();
     const existingNames = existingEquipment.map((item) => item.name);
 
-    // Encontrar definiciones que no existen en la base de datos
+    // Find definitions missing from the database
     const newDefinitions = this.equipmentDefinitions.filter(
       (def) => !existingNames.includes(def.name),
     );
@@ -198,7 +198,7 @@ export class ShopService implements OnModuleInit {
       };
     }
 
-    // Crear y guardar el nuevo equipamiento
+    // Create and save the new equipment
     const newEquipment = newDefinitions.map((def) =>
       this.equipmentRepository.create(def),
     );
@@ -249,7 +249,7 @@ export class ShopService implements OnModuleInit {
     const equipment = await this.equipmentRepository.findOne({ where: { id } });
 
     if (!equipment) {
-      throw new NotFoundException('Equipamiento no encontrado');
+      throw new NotFoundException('Equipment not found');
     }
 
     // Update fields
@@ -359,7 +359,7 @@ export class ShopService implements OnModuleInit {
     const user = await this.userRepository.findOne({ where: { id: userId } });
 
     if (!user) {
-      throw new NotFoundException('Usuario no encontrado');
+      throw new NotFoundException('User not found');
     }
 
     // Obtains equipment IDs of items already bought
@@ -540,9 +540,7 @@ export class ShopService implements OnModuleInit {
     });
 
     if (!userEquipment) {
-      throw new NotFoundException(
-        'Equipamiento no encontrado en tu inventario',
-      );
+      throw new NotFoundException('Equipment not found in your inventory');
     }
 
     // If its already equipped, do nothing
@@ -617,9 +615,7 @@ export class ShopService implements OnModuleInit {
     });
 
     if (!userEquipment) {
-      throw new NotFoundException(
-        'Equipamiento no encontrado en tu inventario',
-      );
+      throw new NotFoundException('Equipment not found in your inventory');
     }
 
     // If not equipped, do nothing

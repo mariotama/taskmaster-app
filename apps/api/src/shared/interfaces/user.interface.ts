@@ -2,14 +2,14 @@
  * Interface for payload of JWT token
  */
 export interface JwtPayload {
-  sub: number; // Id del usuario
+  sub: number; // User id
   email: string;
-  iat?: number; // Issued at (fecha de emisión)
-  exp?: number; // Expiration time (fecha de expiración)
+  iat?: number; // Issued at
+  exp?: number; // Expiration time
 }
 
 /**
- * Interfeace to represent actual user on requests
+ * Interface to represent current user on requests
  * Uses with the decorator @CurrentUser
  */
 export interface CurrentUserInfo {

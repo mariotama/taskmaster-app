@@ -6,7 +6,7 @@ interface RequestWithUser extends Request {
   user: User;
 }
 /**
- * Decorator to obtain the actual user
+ * Decorator to obtain the current user
  * Used in controllers to access current authenticated user
  */
 export const CurrentUser = createParamDecorator(

@@ -9,8 +9,8 @@ import { User } from '../../user/entities/user.entity';
 import { Equipment } from './equipment.entity';
 
 /**
- * Inventario de equipamiento del usuario
- * Relaciona usuarios con equipamiento adquirido y su estado
+ * User equipment inventory
+ * Links users to the equipment they own and its state
  */
 @Entity()
 export class UserEquipment {

@@ -162,13 +162,11 @@ export class TaskService {
       const task = await this.findOne(id, userId);
 
       if (task.isCompleted && task.type === TaskType.MISSION) {
-        throw new BadRequestException('Esta tarea ya está completada');
+        throw new BadRequestException('This task is already completed');
       }
 
       if (task.type === TaskType.DAILY) {
-        console.log(
-          `Verificando si la tarea diaria ${id} ya fue completada hoy`,
-        );
+        console.log(`Checking if daily task ${id} was already completed today`);
 
         const completedToday = await this.taskCompletionRepository
           .createQueryBuilder('completion')
@@ -179,8 +177,10 @@ export class TaskService {
           .getOne();
 
         if (completedToday) {
-          console.log('Tarea ya completada hoy:', completedToday);
-          throw new BadRequestException('Esta tarea ya fue completada hoy');
+          console.log('Task already completed today:', completedToday);
+          throw new BadRequestException(
+            'This task was already completed today',
+          );
         }
       }
 
@@ -204,7 +204,7 @@ export class TaskService {
           userId,
           task.xpReward,
           task.coinReward,
-          `Tarea completada: ${task.title}`,
+          `Task completed: ${task.title}`,
         );
 
       return progressionResult;
@@ -253,21 +253,21 @@ export class TaskService {
   // Reset UTC
   @Cron('0 0 * * *', { timeZone: 'UTC' })
   async resetTasksUTC(): Promise<void> {
-    console.log('Ejecutando reinicio de tareas para UTC');
+    console.log('Running task reset for UTC');
     await this.resetDailyTasksForTimezone('UTC');
   }
 
-  // Reset América/New_York (EST/EDT)
+  // Reset America/New_York (EST/EDT)
   @Cron('0 0 * * *', { timeZone: 'America/New_York' })
   async resetTasksEST(): Promise<void> {
-    console.log('Ejecutando reinicio de tareas para EST');
+    console.log('Running task reset for EST');
     await this.resetDailyTasksForTimezone('America/New_York');
   }
 
-  // Reset Europa/Madrid (CET/CEST)
+  // Reset Europe/Madrid (CET/CEST)
   @Cron('0 0 * * *', { timeZone: 'Europe/Madrid' })
   async resetTasksCET(): Promise<void> {
-    console.log('Ejecutando reinicio de tareas para CET');
+    console.log('Running task reset for CET');
     await this.resetDailyTasksForTimezone('Europe/Madrid');
   }
 
