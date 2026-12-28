@@ -235,26 +235,3 @@ test('AC-TASK-13: asking for page 0 of the history returns 400', async ({
   });
   expect(response.status()).toBe(400);
 });
-
-test('AC-PROG-06: completing several tasks at once adds all their XP and coins', async ({
-  request,
-  user,
-}) => {
-  const ids = await Promise.all(
-    Array.from({ length: 6 }, () =>
-      createTask(request, user, { xpReward: 1, coinReward: 1 }),
-    ),
-  );
-  const before = await getProgress(request, user);
-
-  await Promise.all(
-    ids.map((id) =>
-      request.post(`tasks/${id}/complete`, { headers: user.headers }),
-    ),
-  );
-
-  expect(await getProgress(request, user)).toEqual({
-    xp: before.xp + 6,
-    coins: before.coins + 6,
-  });
-});

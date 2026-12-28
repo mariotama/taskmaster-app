@@ -494,8 +494,8 @@ export class ShopService implements OnModuleInit {
 
     await this.userEquipmentRepository.save(userEquipment);
 
-    // Verify equipment achievements
-    await this.achievementService.checkEquipmentAchievements(userId);
+    // Unlock the achievements earned with this purchase
+    await this.achievementService.checkAllAchievements(userId);
 
     // Obtain complete data for response
     const savedUserEquipment = await this.userEquipmentRepository.findOne({

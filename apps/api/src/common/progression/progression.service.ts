@@ -3,12 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
 import { UserEquipment } from 'src/modules/shop/entities/user-equipment.entity';
 import { User } from 'src/modules/user/entities/user.entity';
-import { TaskCompletion } from 'src/modules/task/entities/task-completion.entity';
-import { Achievement } from 'src/modules/achievement/entities/achievement.entity';
 import { UserService } from 'src/modules/user/user.service';
 import { WalletService } from 'src/modules/wallet/wallet.service';
 import { AchievementService } from 'src/modules/achievement/achievement.service';
 import { EquipmentType } from 'src/shared/enums/equipment-type.enum';
+import { applyExperience } from './apply-experience';
 import { ProgressionResult } from 'src/shared/interfaces/progression-result.interface';
 
 @Injectable()
@@ -50,19 +49,10 @@ export class ProgressionService {
     const adjustedXp = Math.floor(xpAmount * xpMultiplier);
     const adjustedCoins = Math.floor(coinsAmount * coinMultiplier);
 
-    // Add XP
-    user.currentXp += adjustedXp;
-
-    // Verify if level up
-    let leveledUp = false;
-
-    // While to handle multiples levelups at once
-    while (user.currentXp >= user.xpToNextLevel) {
-      user.currentXp -= user.xpToNextLevel;
-      user.level += 1;
-      user.xpToNextLevel = this.calculateXpForNextLevel(user.level);
-      leveledUp = true;
-    }
+    // Add XP and level up if it is enough
+    const previousLevel = user.level;
+    Object.assign(user, applyExperience(user, adjustedXp));
+    const leveledUp = user.level > previousLevel;
 
     // Save changes on user
     await manager.save(user);
@@ -77,15 +67,9 @@ export class ProgressionService {
       );
     }
 
-    // Check and potentially unlock achievements
-    const unlockedAchievements = await this.checkProgressAchievements(
-      userId,
-      adjustedXp,
-      adjustedCoins,
-      user.level,
-      leveledUp,
-      manager,
-    );
+    // Unlock the achievements earned with this progress
+    const unlockedAchievements =
+      await this.achievementService.checkAllAchievements(userId, manager);
 
     // Return result
     return {
@@ -102,153 +86,6 @@ export class ProgressionService {
         icon: a.icon,
       })),
     };
-  }
-
-  /**
-   * Check and unlock various achievements based on progression
-   */
-  private async checkProgressAchievements(
-    userId: number,
-    xpGained: number,
-    coinsGained: number,
-    currentLevel: number,
-    leveledUp: boolean,
-    manager: EntityManager,
-  ): Promise<Achievement[]> {
-    const unlockedAchievements: Achievement[] = [];
-
-    // Level achievements
-    if (leveledUp) {
-      const levelAchievements = await this.checkLevelAchievements(
-        userId,
-        currentLevel,
-        manager,
-      );
-      unlockedAchievements.push(...levelAchievements);
-    }
-
-    // Task completion achievements
-    const completedTasksCount = await manager.count(TaskCompletion, {
-      where: { user: { id: userId } },
-    });
-    const taskAchievements = await this.checkTaskAchievements(
-      userId,
-      completedTasksCount,
-      manager,
-    );
-    unlockedAchievements.push(...taskAchievements);
-
-    // Equipment collection achievements
-    const userEquipmentCount = await manager.count(UserEquipment, {
-      where: { user: { id: userId } },
-    });
-    const equipmentAchievements = await this.checkEquipmentAchievements(
-      userId,
-      userEquipmentCount,
-      manager,
-    );
-    unlockedAchievements.push(...equipmentAchievements);
-
-    return unlockedAchievements;
-  }
-
-  /**
-   * Check and unlock level-based achievements
-   */
-  private async checkLevelAchievements(
-    userId: number,
-    currentLevel: number,
-    manager: EntityManager,
-  ): Promise<Achievement[]> {
-    const levelAchievementLevels = [5, 10, 25, 50];
-    const unlockedAchievements: Achievement[] = [];
-
-    for (const level of levelAchievementLevels) {
-      if (currentLevel >= level) {
-        const achievement = await manager.findOne(Achievement, {
-          where: {
-            user: { id: userId },
-            name: `Level ${level} Master`,
-            isUnlocked: false,
-          },
-        });
-
-        if (achievement) {
-          achievement.isUnlocked = true;
-          achievement.unlockedAt = new Date();
-          await manager.save(achievement);
-          unlockedAchievements.push(achievement);
-        }
-      }
-    }
-
-    return unlockedAchievements;
-  }
-
-  /**
-   * Check and unlock task completion achievements
-   */
-  private async checkTaskAchievements(
-    userId: number,
-    completedTasksCount: number,
-    manager: EntityManager,
-  ): Promise<Achievement[]> {
-    const taskAchievementThresholds = [10, 50, 100, 500];
-    const unlockedAchievements: Achievement[] = [];
-
-    for (const count of taskAchievementThresholds) {
-      if (completedTasksCount >= count) {
-        const achievement = await manager.findOne(Achievement, {
-          where: {
-            user: { id: userId },
-            name: `Task Champion ${count}`,
-            isUnlocked: false,
-          },
-        });
-
-        if (achievement) {
-          achievement.isUnlocked = true;
-          achievement.unlockedAt = new Date();
-          await manager.save(achievement);
-          unlockedAchievements.push(achievement);
-        }
-      }
-    }
-
-    return unlockedAchievements;
-  }
-
-  /**
-   * Check and unlock equipment-related achievements
-   */
-  private async checkEquipmentAchievements(
-    userId: number,
-    equipmentCount: number,
-    manager: EntityManager,
-  ): Promise<Achievement[]> {
-    const equipmentAchievementThresholds = [5, 15];
-    const unlockedAchievements: Achievement[] = [];
-
-    for (const count of equipmentAchievementThresholds) {
-      if (equipmentCount >= count) {
-        const achievement = await manager.findOne(Achievement, {
-          where: {
-            user: { id: userId },
-            name: `Equipment Collector ${count}`,
-            isUnlocked: false,
-          },
-        });
-
-        if (achievement) {
-          achievement.isUnlocked = true;
-          achievement.unlockedAt = new Date();
-          await manager.save(achievement);
-          unlockedAchievements.push(achievement);
-        }
-      }
-    }
-
-    return unlockedAchievements;
   }
 
   // Existing methods from the original implementation
@@ -279,12 +116,6 @@ export class ProgressionService {
     }
 
     return { xpMultiplier, coinMultiplier };
-  }
-
-  calculateXpForNextLevel(currentLevel: number): number {
-    // Formula:  100 * current level
-    // This formula can be adjusted for higher levels
-    return 100 * currentLevel;
   }
 
   async getEquippedItems(
