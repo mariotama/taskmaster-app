@@ -17,7 +17,24 @@ Register any user to start. To stop it, run `docker compose down`; add `-v` to d
 
 Ports and credentials have local defaults. To change them, copy `.env.example` to `.env`.
 
+## Tests
+
+With the app running:
+
+```bash
+cd tests
+npm ci
+npm test
+```
+
+`npm run report` opens the last report. GitHub Actions runs the same tests on every pull request.
+
+Each test title starts with the ID of the criterion it checks, such as `AC-AUTH-02`. The criteria are in [`specs`](specs).
+
 ## Structure
 
 - [`apps/api`](apps/api): NestJS and PostgreSQL
 - [`apps/web`](apps/web): Angular
+- [`tests`](tests): Playwright
+- [`specs`](specs): what the app must do, with acceptance criteria
+- [`docs/adr`](docs/adr): technical decisions and their alternatives

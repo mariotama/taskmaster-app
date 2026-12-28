@@ -6,6 +6,7 @@ import {
   OneToMany,
   CreateDateColumn,
 } from 'typeorm';
+import { Exclude } from 'class-transformer';
 import { Wallet } from '../../wallet/entities/wallet.entity';
 import { Task } from '../../task/entities/task.entity';
 import { Achievement } from '../../achievement/entities/achievement.entity';
@@ -28,6 +29,7 @@ export class User {
   @Column()
   username: string;
 
+  @Exclude()
   @Column({ select: false })
   password: string;
 

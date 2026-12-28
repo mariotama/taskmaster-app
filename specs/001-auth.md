@@ -9,7 +9,7 @@
 | ID | Criterion | Today |
 | --- | --- | --- |
 | AC-AUTH-01 | Registering with a valid email, username and password returns 201, my data and a token | Pass |
-| AC-AUTH-02 | No API response includes the password or its hash | **Fail** |
+| AC-AUTH-02 | No API response includes the password or its hash | Pass |
 | AC-AUTH-03 | Registering with an email already in use returns 409 | Pass |
 | AC-AUTH-04 | A password shorter than 6 characters returns 400 and explains why | Pass |
 | AC-AUTH-05 | A field that is not allowed on registration, such as `level`, returns 400 | Pass |

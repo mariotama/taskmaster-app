@@ -3,8 +3,8 @@ import { webcrypto } from 'node:crypto';
 if (!globalThis.crypto) {
   globalThis.crypto = webcrypto as Crypto;
 }
-import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { NestFactory, Reflector } from '@nestjs/core';
+import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
@@ -45,7 +45,11 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter());
 
   // Global interceptors
-  app.useGlobalInterceptors(new TransformInterceptor());
+  app.useGlobalInterceptors(
+    new TransformInterceptor(),
+    // Applies @Exclude(), so fields such as the password never leave the API
+    new ClassSerializerInterceptor(app.get(Reflector)),
+  );
 
   // Config Swagger for documentation
   setupSwagger(app);
