@@ -41,9 +41,9 @@ test.describe('AC-AUTH-02: no response includes the password or its hash', () =>
   });
 
   test('on login', async ({ request, user }) => {
-    const { email, username, password } = user;
+    const { email, password } = user;
     await expectNoPassword(
-      await request.post('auth/login', { data: { email, username, password } }),
+      await request.post('auth/login', { data: { email, password } }),
     );
   });
 
@@ -107,12 +107,12 @@ test('AC-AUTH-07: an unknown email and a wrong password return the same 401', as
   const wrongPassword = await request.post('auth/login', {
     data: {
       email: user.email,
-      username: user.username,
       password: 'not-the-password',
     },
   });
+  const unknown = newCredentials();
   const unknownEmail = await request.post('auth/login', {
-    data: newCredentials(),
+    data: { email: unknown.email, password: unknown.password },
   });
 
   expect(wrongPassword.status()).toBe(401);

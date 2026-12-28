@@ -103,6 +103,7 @@ export class UserService {
         'id',
         'email',
         'username',
+        'role',
         'password',
         'level',
         'currentXp',
@@ -125,6 +126,16 @@ export class UserService {
     const user = await this.userRepository.findOne({ where: { id } });
     if (!user) {
       throw new NotFoundException('User with ID ' + id + ' not found.');
+    }
+
+    // Verify that no one else uses the new e-mail
+    if (updateUserDto.email && updateUserDto.email !== user.email) {
+      const emailInUse = await this.userRepository.existsBy({
+        email: updateUserDto.email,
+      });
+      if (emailInUse) {
+        throw new ConflictException('Email already in use.');
+      }
     }
 
     // Encrypt the password if given
