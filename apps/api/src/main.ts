@@ -3,14 +3,12 @@ import { webcrypto } from 'node:crypto';
 if (!globalThis.crypto) {
   globalThis.crypto = webcrypto as Crypto;
 }
-import { NestFactory, Reflector } from '@nestjs/core';
-import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter';
-import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { configureApp } from './app.setup';
 import { setupSwagger } from './common/swagger/swagger.config';
 import { serveWeb } from './common/web/serve-web';
 
@@ -37,30 +35,7 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Global prefix for api
-  app.setGlobalPrefix('api/v1');
-
-  // Global pipes for validation
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
-    }),
-  );
-
-  // Global filters for exceptions
-  app.useGlobalFilters(new HttpExceptionFilter());
-
-  // Global interceptors
-  app.useGlobalInterceptors(
-    new TransformInterceptor(),
-    // Applies @Exclude(), so fields such as the password never leave the API
-    new ClassSerializerInterceptor(app.get(Reflector)),
-  );
+  configureApp(app);
 
   // Config Swagger for documentation
   setupSwagger(app);

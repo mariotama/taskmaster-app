@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/mariotama/taskmaster-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mariotama/taskmaster-app/actions/workflows/ci.yml)
 
-A QA automation portfolio project by Mario Tamarit. I took the full-stack app from my web development degree, wrote down how it should behave, and tested it with Playwright and Cypress. That exposed real defects, which are now fixed.
+A QA automation portfolio project by Mario Tamarit. I took the full-stack app from my web development degree, wrote down how it should behave, and tested it with Playwright, Cypress, k6 and Pact. That exposed real defects, which are now fixed.
 
 TaskMaster is a gamified to-do app: completing tasks earns XP and coins to level up, unlock achievements and buy equipment.
 
@@ -19,6 +19,7 @@ TaskMaster is a gamified to-do app: completing tasks earns XP and coins to level
 | E2E | Playwright | 17 | Registration, login, tasks and shop in the browser |
 | E2E | Cypress | 4 | The main flows, on the same image as the demo |
 | API | Playwright | 68 | Business rules, permissions, validation and simultaneous requests |
+| Contract | Pact | 15 | That the API still gives the web the fields and errors it uses |
 | Load | k6 | 1 | Response times with a year of data and 50 people a second |
 | Integration | Jest and PostgreSQL | 3 | What only a real database can show, such as locks |
 | Unit | Jest | 7 | Calculations, such as level-ups |
@@ -44,7 +45,7 @@ Each one now has tests that fail if it comes back.
 2. **A test that fails.** Its title starts with that ID, so a red test points to the broken rule.
 3. **The fix,** in the same pull request, once CI has shown the failure.
 
-Technical decisions and their alternatives are in [`docs/adr`](docs/adr), including [why there are two E2E tools](docs/adr/0003-playwright-and-cypress.md).
+Technical decisions and their alternatives are in [`docs/adr`](docs/adr), including [why there are two E2E tools](docs/adr/0003-playwright-and-cypress.md) and [why the contract is in this repository](docs/adr/0005-contract-in-the-repository.md).
 
 ## Run it
 
@@ -92,12 +93,23 @@ docker compose run --build --rm k6
 
 It adds 1,000 made-up users to your local database. `docker compose down -v` deletes all the local data, including them.
 
+To generate the contract between the web and the API again:
+
+```bash
+cd apps/web
+npm ci
+npm run test:contract
+```
+
+CI then checks the API against it, with a PostgreSQL database.
+
 ## Structure
 
 - [`apps/api`](apps/api): NestJS and PostgreSQL, with its unit and integration tests
 - [`apps/web`](apps/web): Angular
 - [`tests`](tests): API and E2E tests with Playwright
 - [`cypress`](cypress): the main flows with Cypress
+- [`contracts`](contracts): what the web needs from the API, written by its Pact tests
 - [`performance`](performance): load test with k6
 - [`specs`](specs): what the app must do, with acceptance criteria
 - [`docs/adr`](docs/adr): technical decisions

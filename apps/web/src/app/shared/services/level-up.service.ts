@@ -1,20 +1,16 @@
-import { Injectable, Renderer2, RendererFactory2 } from '@angular/core';
+import { Injectable, RendererFactory2, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LevelUpService {
-  private renderer: Renderer2;
+  private renderer = inject(RendererFactory2).createRenderer(null, null);
   private levelUpOverlay: HTMLElement | null = null;
 
   // Observable to track when level up is showing
   private showingLevelUpSource = new BehaviorSubject<boolean>(false);
   showingLevelUp$ = this.showingLevelUpSource.asObservable();
-
-  constructor(rendererFactory: RendererFactory2) {
-    this.renderer = rendererFactory.createRenderer(null, null);
-  }
 
   /**
    * Show the level up animation

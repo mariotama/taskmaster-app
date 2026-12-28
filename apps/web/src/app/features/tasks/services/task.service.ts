@@ -1,7 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../../../core/http/api.service';
 import { Observable, catchError, map, tap } from 'rxjs';
-import { Task, TaskCompletion } from '../../../shared/models/task.model';
+import {
+  Task,
+  TaskCompletion,
+  TaskInput,
+} from '../../../shared/models/task.model';
 import { ProgressionResult } from '../../../shared/models/progression.model';
 import { LevelUpService } from '../../../shared/services/level-up.service';
 import { NotificationService } from '../../../shared/services/notification.service';
@@ -31,37 +35,22 @@ export class TaskService {
   /**
    * Create a new task
    */
-  createTask(taskData: Partial<Task>): Observable<Task> {
-    return this.apiService.post<Task>('tasks', taskData).pipe(
-      tap(() => {
-        // Show notification
-        this.notificationService.success('Task created successfully');
-      })
-    );
+  createTask(taskData: TaskInput): Observable<Task> {
+    return this.apiService.post<Task>('tasks', taskData);
   }
 
   /**
    * Update an existing task
    */
-  updateTask(id: number, taskData: Partial<Task>): Observable<Task> {
-    return this.apiService.patch<Task>(`tasks/${id}`, taskData).pipe(
-      tap(() => {
-        // Show notification
-        this.notificationService.success('Task updated successfully');
-      })
-    );
+  updateTask(id: number, taskData: TaskInput): Observable<Task> {
+    return this.apiService.patch<Task>(`tasks/${id}`, taskData);
   }
 
   /**
    * Delete a task
    */
   deleteTask(id: number): Observable<any> {
-    return this.apiService.delete(`tasks/${id}`).pipe(
-      tap(() => {
-        // Show notification
-        this.notificationService.info('Task deleted');
-      })
-    );
+    return this.apiService.delete(`tasks/${id}`);
   }
 
   /**
