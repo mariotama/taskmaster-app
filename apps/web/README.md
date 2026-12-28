@@ -32,9 +32,6 @@ src/app/
 
 Requirements: Node.js 20+ and the [backend](https://github.com/mariotama/TaskMasterBackend) running on port 3000.
 
-1. Point `apiUrl` in `src/environments/environment.ts` to `http://localhost:3000/api/v1`.
-2. Then:
-
 ```bash
 npm install
 npx ng serve
