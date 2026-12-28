@@ -6,6 +6,8 @@ A QA automation portfolio project by Mario Tamarit. I took the full-stack app fr
 
 TaskMaster is a gamified to-do app: completing tasks earns XP and coins to level up, unlock achievements and buy equipment.
 
+**[Try the demo](https://taskmaster-app-bkdu.onrender.com)**: register with any made-up email. It runs on a free plan, so the first visit can take about a minute to load.
+
 | | |
 | --- | --- |
 | ![Dashboard with level, coins and pending tasks](docs/images/dashboard.png) | ![Task list with daily tasks and missions](docs/images/tasks.png) |
