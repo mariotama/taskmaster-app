@@ -27,6 +27,7 @@ A **mission** is completed once. A **daily** task can be completed once a day.
 | AC-TASK-15 | On the web, editing a task worth 0 coins shows 0 | Pass |
 | AC-TASK-16 | Changing the type of a task that has been completed returns 400 | Pass |
 | AC-TASK-17 | Deleting a task removes it from my list | Pass |
+| AC-TASK-18 | On the web, the task form shows an error only next to a field I have left with an invalid value | **Fail** |
 
 ## Proposed decisions
 

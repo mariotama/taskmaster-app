@@ -126,3 +126,24 @@ function nextMadridMidnight(minutes: number): Date {
   const minutesLeft = 24 * 60 - (hour * 60 + minute);
   return new Date(Date.now() + (minutesLeft + minutes) * 60_000);
 }
+
+test('AC-TASK-18: the task form only shows errors next to invalid fields', async ({
+  signedInPage: page,
+}) => {
+  const titleError = page.getByText('Title is required');
+  const xpError = page.getByText('XP reward must be between 1 and 100');
+  const coinError = page.getByText('Coin reward must be between 0 and 50');
+  const form = new TaskFormPage(page);
+  await form.openNew();
+
+  await expect(form.title).toBeVisible();
+  await expect(titleError).toBeHidden();
+  await expect(xpError).toBeHidden();
+  await expect(coinError).toBeHidden();
+
+  await form.xpReward.fill('101');
+  await form.xpReward.blur();
+
+  await expect(xpError).toBeVisible();
+  await expect(coinError).toBeHidden();
+});
