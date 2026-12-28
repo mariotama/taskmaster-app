@@ -1,6 +1,6 @@
 # 001. Authentication and permissions
 
-**Status:** draft
+**Status:** approved
 
 **Goal:** each person can only reach their own data, and the API never exposes credentials.
 

@@ -1,6 +1,6 @@
 # 002. Tasks
 
-**Status:** draft
+**Status:** approved
 
 **Goal:** create and complete daily tasks and missions, and collect each reward only once.
 
