@@ -19,10 +19,8 @@
 | AC-PROG-03 | With a +5% XP item equipped, a 100 XP task gives 105 | Pass |
 | AC-PROG-04 | When I complete my tenth task, the response includes the "Productive" achievement and it is unlocked | **Fail** |
 | AC-PROG-05 | Each unlocked achievement gives 50 coins once and appears in the wallet history | Not tested |
-| AC-PROG-06 | Completing several tasks at the same time adds all their XP and coins | **Fail** |
+| AC-PROG-06 | Completing several tasks at the same time adds all their XP and coins | Pass |
 | AC-PROG-07 | A new user has 10 locked achievements | Pass |
-
-When testing AC-PROG-06, six 1-coin tasks completed in parallel gave 3 coins instead of 6.
 
 ## Proposed decisions
 

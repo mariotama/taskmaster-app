@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Wallet } from './entities/wallet.entity';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { Transaction } from './entities/transaction.entity';
 import { User } from '../user/entities/user.entity';
 import {
@@ -55,12 +55,14 @@ export class WalletService {
    * @param userId user id
    * @param amount coin amount to add
    * @param description transaction description
+   * @param manager transaction to take part in (optional)
    * @returns updated wallet
    */
   async addCoins(
     userId: number,
     amount: number,
     description: string,
+    manager: EntityManager = this.walletRepository.manager,
   ): Promise<WalletResponseDto> {
     // Validate positive amount
     if (amount <= 0) {
@@ -68,7 +70,7 @@ export class WalletService {
     }
 
     // Obtain wallet
-    const wallet = await this.walletRepository.findOne({
+    const wallet = await manager.findOne(Wallet, {
       where: { user: { id: userId } },
     });
 
@@ -78,7 +80,7 @@ export class WalletService {
 
     // Update balance
     wallet.coins += amount;
-    await this.walletRepository.save(wallet);
+    await manager.save(wallet);
 
     // Register transaction
     await this.createTransaction(
@@ -86,6 +88,7 @@ export class WalletService {
       amount,
       description,
       TransactionType.INCOME,
+      manager,
     );
 
     return {
@@ -201,15 +204,16 @@ export class WalletService {
     amount: number,
     description: string,
     type: TransactionType,
+    manager: EntityManager = this.transactionRepository.manager,
   ): Promise<Transaction> {
-    const transaction = this.transactionRepository.create({
+    const transaction = manager.create(Transaction, {
       amount,
       description,
       type,
       wallet: { id: walletId },
     });
 
-    return this.transactionRepository.save(transaction);
+    return manager.save(transaction);
   }
 
   /**

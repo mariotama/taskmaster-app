@@ -37,10 +37,11 @@ export class UserService {
     }
 
     // Create new user with wallet and settings (cascade)
+    const { timezone, ...userData } = createUserDto;
     const user = this.userRepository.create({
-      ...createUserDto,
+      ...userData,
       wallet: {},
-      settings: {},
+      settings: { timezone },
     });
 
     // Save user on the db
@@ -123,7 +124,10 @@ export class UserService {
     id: number,
     updateUserDto: UpdateUserDto,
   ): Promise<UserResponseDto> {
-    const user = await this.userRepository.findOne({ where: { id } });
+    const user = await this.userRepository.findOne({
+      where: { id },
+      relations: ['settings'],
+    });
     if (!user) {
       throw new NotFoundException('User with ID ' + id + ' not found.');
     }
@@ -144,7 +148,11 @@ export class UserService {
     }
 
     // Update the given fields
-    Object.assign(user, updateUserDto);
+    const { timezone, ...userData } = updateUserDto;
+    Object.assign(user, userData);
+    if (timezone) {
+      user.settings.timezone = timezone;
+    }
 
     await this.userRepository.save(user);
 

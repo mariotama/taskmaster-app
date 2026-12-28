@@ -56,7 +56,11 @@ export class AuthService {
 
   register(credentials: RegisterCredentials): Observable<AuthResponse> {
     return this.apiService
-      .post<AuthResponse>('auth/register', credentials)
+      .post<AuthResponse>('auth/register', {
+        ...credentials,
+        // Decides when this user's daily tasks start a new day
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      })
       .pipe(tap((response) => this.handleAuth(response)));
   }
 

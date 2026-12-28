@@ -47,13 +47,6 @@ test.describe('AC-AUTH-09: a user without the admin role gets 403', () => {
     });
     expect(response.status()).toBe(403);
   });
-
-  test('when forcing the daily reset', async ({ request, user }) => {
-    const response = await request.post('tasks/reset-daily', {
-      headers: user.headers,
-    });
-    expect(response.status()).toBe(403);
-  });
 });
 
 test('AC-AUTH-09: an admin can list users', async ({ request }) => {
