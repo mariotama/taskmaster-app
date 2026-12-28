@@ -132,3 +132,35 @@ jobs:
           path: tests/playwright-report
           if-no-files-found: ignore
           retention-days: 14
+
+  cypress-tests:
+    name: Cypress tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cypress/package-lock.json
+      - name: Start the database, the API and the web
+        run: docker compose up --build --wait
+      - run: npm ci
+        working-directory: cypress
+      - run: npm run typecheck
+        working-directory: cypress
+      # Chrome is already installed on the GitHub runner
+      - run: npm test
+        working-directory: cypress
+      - name: Show the API log
+        if: failure()
+        run: docker compose logs api
+      - name: Upload the screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
+          retention-days: 14
