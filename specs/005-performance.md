@@ -8,6 +8,7 @@
 
 - **Data:** 1,000 users with 200 completed tasks each.
 - **Traffic:** 50 people a second for 30 seconds. Each one opens their tasks, adds one, completes it, and checks their coins and statistics. That is about 250 requests a second.
+- **Warm-up:** 15 seconds of growing traffic come first and don't count. An API that has just started is slow for a few seconds, whatever its queries do.
 - **Where:** the API and PostgreSQL in Docker, on a GitHub Actions runner or a developer's machine. Never the public demo: its free plan would be measuring the host, not the code.
 
 ## Acceptance criteria
@@ -21,4 +22,5 @@
 ## Out of scope
 
 - Login and registration. bcrypt makes them slow on purpose, so that stolen passwords are expensive to guess.
+- How fast the API answers right after it starts.
 - The web, which only downloads static files.

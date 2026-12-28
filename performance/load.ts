@@ -7,6 +7,18 @@ const USERS = 20;
 
 export const options = {
   scenarios: {
+    // An API that has just started is slow for a few seconds, while it opens
+    // its database connections and Node.js optimizes the code. These requests
+    // don't count towards the response time limits.
+    warm_up: {
+      executor: 'ramping-arrival-rate',
+      startRate: 1,
+      timeUnit: '1s',
+      stages: [{ target: 50, duration: '15s' }],
+      preAllocatedVUs: 50,
+      maxVUs: 200,
+      gracefulStop: '5s',
+    },
     daily_use: {
       // Starts 50 iterations a second even if the API slows down, as real
       // users would. With a fixed number of users, a slow API gets less load.
@@ -14,6 +26,7 @@ export const options = {
       rate: 50,
       timeUnit: '1s',
       duration: '30s',
+      startTime: '20s',
       preAllocatedVUs: 50,
       maxVUs: 200,
     },
@@ -21,12 +34,12 @@ export const options = {
   // k6 exits with an error, and CI fails, when any of these is not met
   thresholds: {
     // AC-PERF-01
-    'http_req_duration{kind:read}': ['p(95)<100'],
+    'http_req_duration{scenario:daily_use,kind:read}': ['p(95)<100'],
     // AC-PERF-02
-    'http_req_duration{kind:write}': ['p(95)<200'],
+    'http_req_duration{scenario:daily_use,kind:write}': ['p(95)<200'],
     // AC-PERF-03
     checks: ['rate>0.99'],
-    dropped_iterations: ['count==0'],
+    'dropped_iterations{scenario:daily_use}': ['count==0'],
   },
 };
 
