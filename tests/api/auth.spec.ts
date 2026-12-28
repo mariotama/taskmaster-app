@@ -135,3 +135,46 @@ test.describe('AC-AUTH-08: a private route returns 401', () => {
     expect(response.status()).toBe(401);
   });
 });
+
+test('AC-AUTH-06: I log in with only my email and password', async ({
+  request,
+  user,
+}) => {
+  const response = await request.post('auth/login', {
+    data: { email: user.email, password: user.password },
+  });
+
+  expect(response.status()).toBe(200);
+  expect((await response.json()).data.user.email).toBe(user.email);
+});
+
+test('AC-AUTH-10: changing my email to one already in use returns 409', async ({
+  request,
+  user,
+}) => {
+  const other = newCredentials();
+  await request.post('auth/register', { data: other });
+
+  const response = await request.patch('users/profile', {
+    headers: user.headers,
+    data: { email: other.email },
+  });
+
+  expect(response.status()).toBe(409);
+});
+
+test.describe('AC-AUTH-11: emails are not case-sensitive', () => {
+  test('on login', async ({ request, user }) => {
+    const response = await request.post('auth/login', {
+      data: { email: user.email.toUpperCase(), password: user.password },
+    });
+    expect(response.status()).toBe(200);
+  });
+
+  test('when checking if an email is in use', async ({ request, user }) => {
+    const response = await request.post('auth/register', {
+      data: { ...newCredentials(), email: user.email.toUpperCase() },
+    });
+    expect(response.status()).toBe(409);
+  });
+});
