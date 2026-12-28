@@ -1,6 +1,4 @@
-import { defineConfig } from '@playwright/test';
-
-const apiUrl = process.env.API_URL ?? 'http://localhost:3000';
+import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   fullyParallel: true,
@@ -15,7 +13,17 @@ export default defineConfig({
     {
       name: 'api',
       testDir: './api',
-      use: { baseURL: `${apiUrl}/api/v1/` },
+    },
+    {
+      name: 'e2e',
+      testDir: './e2e',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: process.env.WEB_URL ?? 'http://localhost:4200',
+        // Only a failure needs its trace and screenshot
+        trace: 'retain-on-failure',
+        screenshot: 'only-on-failure',
+      },
     },
   ],
 });

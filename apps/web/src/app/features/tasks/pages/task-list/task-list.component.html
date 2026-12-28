@@ -50,9 +50,10 @@
     </div>
   </div>
   } @else { @if (filteredTasks().length > 0) {
-  <div class="list-group">
+  <div class="list-group" role="list">
     @for (task of filteredTasks(); track task.id) {
     <div
+      role="listitem"
       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
     >
       <div
@@ -89,6 +90,7 @@
         <a
           [routerLink]="['/tasks', task.id]"
           class="btn btn-success btn-sm me-2"
+          aria-label="Complete"
         >
           <i class="bi bi-check-lg"></i>
         </a>
@@ -96,10 +98,15 @@
         <a
           [routerLink]="['/tasks', task.id, 'edit']"
           class="btn btn-primary btn-sm me-2"
+          aria-label="Edit"
         >
           <i class="bi bi-pencil"></i>
         </a>
-        <button (click)="deleteTask(task.id)" class="btn btn-danger btn-sm">
+        <button
+          (click)="deleteTask(task.id)"
+          class="btn btn-danger btn-sm"
+          aria-label="Delete"
+        >
           <i class="bi bi-trash"></i>
         </button>
       </div>
