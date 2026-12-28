@@ -4,10 +4,10 @@ Each spec describes what TaskMaster must do, not how it is coded. No change in b
 
 | Spec | Flow | Status |
 | --- | --- | --- |
-| [001](001-auth.md) | Authentication and permissions | Approved |
-| [002](002-tasks.md) | Tasks | Approved |
-| [003](003-progression.md) | Progression and achievements | Approved |
-| [004](004-shop.md) | Wallet and shop | Approved |
+| [001](001-auth.md) | Authentication and permissions | Implemented |
+| [002](002-tasks.md) | Tasks | Implemented |
+| [003](003-progression.md) | Progression and achievements | Implemented |
+| [004](004-shop.md) | Wallet and shop | Implemented |
 
 ## Rules
 

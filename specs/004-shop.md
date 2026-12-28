@@ -1,6 +1,6 @@
 # 004. Wallet and shop
 
-**Status:** approved
+**Status:** implemented
 
 **Goal:** spend coins on equipment that improves rewards, with a balance that always adds up.
 

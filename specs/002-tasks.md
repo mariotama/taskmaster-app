@@ -1,6 +1,6 @@
 # 002. Tasks
 
-**Status:** approved
+**Status:** implemented
 
 **Goal:** create and complete daily tasks and missions, and collect each reward only once.
 
@@ -23,9 +23,10 @@ A **mission** is completed once. A **daily** task can be completed once a day.
 | AC-TASK-11 | An empty title, or one with only spaces, returns 400 | Pass |
 | AC-TASK-12 | A decimal value for XP or coins returns 400 | Pass |
 | AC-TASK-13 | Asking for page 0 of the history returns 400 | Pass |
-| AC-TASK-14 | On the web, Cancel returns to the list without saving | **Fail** |
-| AC-TASK-15 | On the web, editing a task worth 0 coins shows 0 | **Fail** (shows 5) |
+| AC-TASK-14 | On the web, Cancel returns to the list without saving | Pass |
+| AC-TASK-15 | On the web, editing a task worth 0 coins shows 0 | Pass |
 | AC-TASK-16 | Changing the type of a task that has been completed returns 400 | Pass |
+| AC-TASK-17 | Deleting a task removes it from my list | Pass |
 
 ## Proposed decisions
 
