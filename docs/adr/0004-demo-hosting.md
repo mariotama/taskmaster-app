@@ -1,6 +1,6 @@
 # ADR 0004. One free service for the demo, with the database on Neon
 
-**Date:** 28 December 2026 · **Status:** proposed
+**Date:** 28 December 2026 · **Status:** accepted
 
 ## Context
 
