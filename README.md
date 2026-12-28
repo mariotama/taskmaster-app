@@ -30,6 +30,16 @@ npm test
 
 To run only one kind of test, use `npm test -- --project=api` or `--project=e2e`. `npm run report` opens the last report. GitHub Actions runs the same tests on every pull request.
 
+The four main flows also run with Cypress:
+
+```bash
+cd cypress
+npm ci
+npm test
+```
+
+It uses your installed Chrome. `npm run open` opens the Cypress app instead. [ADR 0003](docs/adr/0003-playwright-and-cypress.md) explains why there are two tools.
+
 Each test title starts with the ID of the criterion it checks, such as `AC-AUTH-02`. The criteria are in [`specs`](specs).
 
 ## Structure
@@ -37,5 +47,6 @@ Each test title starts with the ID of the criterion it checks, such as `AC-AUTH-
 - [`apps/api`](apps/api): NestJS and PostgreSQL
 - [`apps/web`](apps/web): Angular
 - [`tests`](tests): API and E2E tests with Playwright
+- [`cypress`](cypress): the main flows with Cypress
 - [`specs`](specs): what the app must do, with acceptance criteria
 - [`docs/adr`](docs/adr): technical decisions and their alternatives
