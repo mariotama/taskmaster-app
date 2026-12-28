@@ -50,7 +50,8 @@ export class LoginComponent {
         // Navigate to return URL or dashboard
         const returnUrl =
           this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
-        this.router.navigate([returnUrl]);
+        // navigate() would treat the query string as part of the path
+        this.router.navigateByUrl(returnUrl);
       },
       error: (error) => {
         this.isSubmitting = false;

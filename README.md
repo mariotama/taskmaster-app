@@ -24,10 +24,11 @@ With the app running:
 ```bash
 cd tests
 npm ci
+npx playwright install chromium
 npm test
 ```
 
-`npm run report` opens the last report. GitHub Actions runs the same tests on every pull request.
+To run only one kind of test, use `npm test -- --project=api` or `--project=e2e`. `npm run report` opens the last report. GitHub Actions runs the same tests on every pull request.
 
 Each test title starts with the ID of the criterion it checks, such as `AC-AUTH-02`. The criteria are in [`specs`](specs).
 
@@ -35,6 +36,6 @@ Each test title starts with the ID of the criterion it checks, such as `AC-AUTH-
 
 - [`apps/api`](apps/api): NestJS and PostgreSQL
 - [`apps/web`](apps/web): Angular
-- [`tests`](tests): Playwright
+- [`tests`](tests): API and E2E tests with Playwright
 - [`specs`](specs): what the app must do, with acceptance criteria
 - [`docs/adr`](docs/adr): technical decisions and their alternatives

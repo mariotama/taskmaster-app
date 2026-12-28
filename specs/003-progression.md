@@ -1,6 +1,6 @@
 # 003. Progression and achievements
 
-**Status:** approved
+**Status:** implemented
 
 **Goal:** completing tasks raises the user's level and unlocks achievements in a predictable way.
 

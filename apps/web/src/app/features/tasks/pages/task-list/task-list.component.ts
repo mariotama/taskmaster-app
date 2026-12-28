@@ -8,7 +8,6 @@ import {
   TaskCompletion,
   TaskType,
 } from '../../../../shared/models/task.model';
-import { AuthService } from '../../../../core/auth/auth.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -21,7 +20,6 @@ import { ActivatedRoute } from '@angular/router';
 export class TaskListComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private apiService = inject(ApiService);
-  private authService = inject(AuthService);
 
   tasks = signal<Task[]>([]);
   filteredTasks = signal<Task[]>([]);
@@ -31,22 +29,12 @@ export class TaskListComponent implements OnInit {
   completedTodayIds: number[] = [];
 
   ngOnInit(): void {
-    // Only load tasks if authenticated
-    if (this.authService.isAuthenticated()) {
-      this.loadTasks();
-
-      this.route.queryParams.subscribe((params) => {
-        if (params['filter']) {
-          this.applyFilter(params['filter']);
-        }
-      });
-    } else {
-      this.authService.user$.subscribe((user) => {
-        if (user) {
-          this.loadTasks();
-        }
-      });
-    }
+    this.route.queryParams.subscribe((params) => {
+      if (params['filter']) {
+        this.applyFilter(params['filter']);
+      }
+    });
+    this.loadTasks();
     this.fetchCompletedToday();
   }
 
@@ -106,14 +94,12 @@ export class TaskListComponent implements OnInit {
       })
       .subscribe({
         next: (data) => {
-          // Filter only the completions that are today
-          const today = new Date().toISOString().split('T')[0]; // format YYYY-MM-DD
-          const completedToday = data.completions.filter((completion) => {
-            const completionDate = new Date(completion.completedAt)
-              .toISOString()
-              .split('T')[0];
-            return completionDate === today;
-          });
+          // The day changes at the user's midnight, not at midnight in UTC
+          const today = new Date().toDateString();
+          const completedToday = data.completions.filter(
+            (completion) =>
+              new Date(completion.completedAt).toDateString() === today
+          );
 
           // Extract the task IDs from the completed tasks today
           this.completedTodayIds = completedToday.map(

@@ -1,6 +1,6 @@
 # 001. Authentication and permissions
 
-**Status:** approved
+**Status:** implemented
 
 **Goal:** each person can only reach their own data, and the API never exposes credentials.
 
@@ -20,7 +20,7 @@
 | AC-AUTH-10 | Changing my email to one already in use returns 409 | Pass |
 | AC-AUTH-11 | Emails are not case-sensitive | Pass |
 | AC-AUTH-12 | On the web, opening a private page without a session leads to the login page | Pass |
-| AC-AUTH-13 | After logging in I return to the page I asked for, including its filters | **Fail** |
+| AC-AUTH-13 | After logging in I return to the page I asked for, including its filters | Pass |
 | AC-AUTH-14 | An admin can delete a user together with their data | Pass |
 
 ## Proposed decisions

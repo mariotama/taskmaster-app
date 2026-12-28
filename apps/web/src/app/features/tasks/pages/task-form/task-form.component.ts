@@ -6,14 +6,14 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../../../core/http/api.service';
 import { TaskType } from '../../../../shared/models/task.model';
 
 @Component({
   selector: 'app-task-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './task-form.component.html',
   styleUrls: ['./task-form.component.scss'],
 })
@@ -81,8 +81,8 @@ export class TaskFormComponent implements OnInit {
           title: task.title || '',
           description: task.description || '',
           type: task.type || TaskType.DAILY,
-          xpReward: task.xpReward || 10,
-          coinReward: task.coinReward || 5,
+          xpReward: task.xpReward ?? 10,
+          coinReward: task.coinReward ?? 5,
           dueDate: formattedDueDate,
         });
         this.isLoading.set(false);
