@@ -30,6 +30,13 @@ export class TaskListComponent implements OnInit {
 
   completedTodayIds: number[] = [];
 
+  filters = [
+    { value: 'all', label: 'All' },
+    { value: 'daily', label: 'Daily' },
+    { value: 'missions', label: 'Missions' },
+    { value: 'completed', label: 'Completed' },
+  ];
+
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
       if (params['filter']) {
@@ -38,6 +45,10 @@ export class TaskListComponent implements OnInit {
     });
     this.loadTasks();
     this.fetchCompletedToday();
+  }
+
+  isDone(task: Task): boolean {
+    return task.isCompleted || this.completedTodayIds.includes(task.id);
   }
 
   loadTasks(): void {

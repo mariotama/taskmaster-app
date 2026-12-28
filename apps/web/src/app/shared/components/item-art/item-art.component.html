@@ -1,0 +1,6 @@
+@if (failed()) {
+<i class="bi bi-{{ icon() }}" aria-hidden="true"></i>
+} @else {
+<!-- The name of the item is always next to its picture -->
+<img [src]="src()" alt="" (error)="failed.set(true)" />
+}

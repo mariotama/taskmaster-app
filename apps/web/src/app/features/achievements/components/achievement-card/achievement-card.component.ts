@@ -63,22 +63,10 @@ export class AchievementCardComponent implements OnInit {
       'tasks-100': 'check-all',
       'tasks-500': 'check-all',
       'equipment-5': 'box',
-      'equipment-15': 'boxes',
+      'equipment-9': 'boxes',
     };
 
     // Return the mapped icon or a default one
     return iconMap[this.achievement.icon] || 'star-fill';
-  }
-
-  getTypeClass(): string {
-    if (this.achievement.icon.includes('level')) {
-      return 'achievement-level';
-    } else if (this.achievement.icon.includes('tasks')) {
-      return 'achievement-tasks';
-    } else if (this.achievement.icon.includes('equipment')) {
-      return 'achievement-equipment';
-    } else {
-      return 'achievement-special';
-    }
   }
 }

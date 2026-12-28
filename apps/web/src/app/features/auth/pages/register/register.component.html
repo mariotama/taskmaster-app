@@ -1,24 +1,27 @@
-<div class="register-container">
-  <div class="register-card">
-    <h1 class="register-title">Create Account</h1>
-    <p class="register-description">
-      Join TaskMaster and start your productivity journey
-    </p>
+<div class="auth">
+  <app-auth-intro
+    class="auth-intro on-pine"
+    role="complementary"
+  ></app-auth-intro>
+
+  <main class="auth-form">
+    <h1>Create Account</h1>
+    <p>Choose a name and start at level 1.</p>
 
     <form
       [formGroup]="registerForm"
       (ngSubmit)="onSubmit()"
-      class="register-form"
     >
       @if (errorMessage) {
       <div class="alert alert-danger">{{ errorMessage }}</div>
       }
 
-      <div class="form-group">
+      <div>
         <label for="username" class="form-label">Username</label>
         <input
           type="text"
           id="username"
+          autocomplete="username"
           formControlName="username"
           class="form-control"
           [class.is-invalid]="
@@ -37,11 +40,12 @@
         }
       </div>
 
-      <div class="form-group">
+      <div>
         <label for="email" class="form-label">Email</label>
         <input
           type="email"
           id="email"
+          autocomplete="email"
           formControlName="email"
           class="form-control"
           [class.is-invalid]="
@@ -59,11 +63,12 @@
         }
       </div>
 
-      <div class="form-group">
+      <div>
         <label for="password" class="form-label">Password</label>
         <input
           type="password"
           id="password"
+          autocomplete="new-password"
           formControlName="password"
           class="form-control"
           [class.is-invalid]="
@@ -84,15 +89,13 @@
 
       <button
         type="submit"
-        class="btn btn-primary register-btn"
+        class="btn btn-primary"
         [disabled]="registerForm.invalid || isSubmitting"
       >
         @if (isSubmitting) { Creating account... } @else { Create Account }
       </button>
     </form>
 
-    <div class="register-footer">
-      <p>Already have an account? <a routerLink="/auth/login">Log in</a></p>
-    </div>
-  </div>
+    <p>Already have an account? <a routerLink="/auth/login">Log in</a></p>
+  </main>
 </div>

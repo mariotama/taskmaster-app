@@ -7,6 +7,7 @@ import {
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
+import { AuthIntroComponent } from '../../components/auth-intro/auth-intro.component';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { LoginCredentials } from '../../../../shared/models/auth.model';
 import { strictEmailValidator } from '../../../../shared/validators/email.validator';
@@ -14,9 +15,8 @@ import { strictEmailValidator } from '../../../../shared/validators/email.valida
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, AuthIntroComponent],
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent {
   private fb = inject(FormBuilder);

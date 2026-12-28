@@ -1,0 +1,78 @@
+// Login and registration: the form next to an example of the game
+
+.auth {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.auth-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.auth-pitch {
+  max-width: 12ch;
+  margin: 0;
+  font-size: clamp(2.25rem, 1rem + 3.6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.auth-form {
+  align-self: center;
+  width: 100%;
+  max-width: 27rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+
+  h1 {
+    margin-bottom: 0.25rem;
+  }
+
+  > p {
+    color: var(--muted);
+  }
+
+  form {
+    display: grid;
+    gap: 1.1rem;
+    margin: 1.75rem 0 1.5rem;
+  }
+
+  .alert {
+    margin: 0;
+  }
+
+  .btn {
+    padding-block: 0.7rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .auth {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-intro {
+    gap: 1.25rem;
+  }
+
+  .auth-pitch {
+    max-width: none;
+    font-size: 1.75rem;
+  }
+}

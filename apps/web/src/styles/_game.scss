@@ -1,0 +1,150 @@
+// The pieces of the game: level badge, XP track, rewards and rarities
+
+// A hexagon, for levels and achievements
+.hex {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--hex-size, 2rem);
+  height: calc(var(--hex-size, 2rem) * 1.12);
+  color: var(--pine);
+  font-size: calc(var(--hex-size, 2rem) * 0.46);
+  font-weight: 700;
+  line-height: 1;
+  background: var(--xp-bright);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+// Progress in cells, like the experience bar of a game
+.track {
+  --cells: 20;
+  --cell: calc(100% / var(--cells));
+  --gap: 3px;
+
+  height: 14px;
+  overflow: hidden;
+  background: var(--track-empty, #c8d5cd);
+  mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0 calc(var(--cell) - var(--gap)),
+    transparent calc(var(--cell) - var(--gap)) var(--cell)
+  );
+}
+
+.track-fill {
+  height: 100%;
+  background: var(--track-full, var(--xp));
+  transition: width 0.6s ease-out;
+}
+
+.on-pine {
+  --track-empty: #2c6350;
+  --track-full: var(--xp-bright);
+
+  color: var(--on-pine);
+  background: var(--pine);
+}
+
+.reward-xp,
+.reward-coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.reward-xp {
+  color: var(--xp);
+}
+
+.reward-coins {
+  color: var(--coin-ink);
+
+  .bi {
+    color: #a87400;
+  }
+}
+
+.on-pine {
+  .reward-xp {
+    color: var(--xp-bright);
+  }
+
+  .reward-coins,
+  .reward-coins .bi {
+    color: var(--coin);
+  }
+}
+
+.rarity-common {
+  --rarity: var(--common);
+}
+
+.rarity-rare {
+  --rarity: var(--rare);
+}
+
+.rarity-epic {
+  --rarity: var(--epic);
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1.25rem;
+}
+
+// An item of the shop or the inventory. Its top edge shows the rarity.
+.equipment-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--rarity);
+  border-radius: 4px 4px var(--radius-panel) var(--radius-panel);
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.925rem;
+  }
+}
+
+.equipment-head {
+  display: flex;
+  gap: 1rem;
+}
+
+.equipment-kind {
+  color: var(--rarity);
+  font-size: 0.875rem;
+  font-weight: 500;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.equipment-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.equipment-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}

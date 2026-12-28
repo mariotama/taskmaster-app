@@ -1,0 +1,40 @@
+// Colour has a meaning in TaskMaster (see docs/adr/0006-visual-design.md):
+// green is XP and progress, gold is coins, blue and purple are rarities.
+// Sass values feed Bootstrap; everything else reads the CSS variables.
+$ink: #14271f;
+$muted: #51635a;
+$line: #d2dcd5;
+$ground: #edf1ee;
+$surface: #ffffff;
+$pine: #12382c;
+$xp: #0f7655;
+$danger: #b3372f;
+$font: 'Rubik Variable', system-ui, sans-serif;
+
+:root {
+  --ink: #{$ink};
+  --muted: #{$muted};
+  --line: #{$line};
+  --ground: #{$ground};
+  --surface: #{$surface};
+
+  // The dark panels: level, sign-in and rewards
+  --pine: #{$pine};
+  --pine-raised: #1c4c3c;
+  --on-pine: #e9f3ee;
+  --on-pine-muted: #a9c6ba;
+
+  --xp: #{$xp};
+  --xp-bright: #5fdca6;
+  --xp-soft: #dcefe6;
+  --coin: #f2b632;
+  --coin-ink: #7a5200;
+  --danger: #{$danger};
+
+  --common: #6b7a72;
+  --rare: #2b6bd6;
+  --epic: #8a3fc7;
+
+  --radius-control: 8px;
+  --radius-panel: 16px;
+}

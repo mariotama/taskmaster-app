@@ -1,12 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../../core/http/api.service';
 
 @Component({
   selector: 'app-activity-summary',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: './activity-summary.component.html',
   styleUrls: ['./activity-summary.component.scss'],
 })

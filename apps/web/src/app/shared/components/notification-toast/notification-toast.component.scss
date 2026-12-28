@@ -1,87 +1,36 @@
-.notification-container {
+.notifications {
   position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 9999;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10000;
+  display: grid;
+  gap: 0.5rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+}
+
+.notification {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 350px;
-}
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  box-shadow: 0 6px 20px rgb(18 56 44 / 18%);
+  animation: slide-in 0.25s ease-out;
 
-.notification-toast {
-  display: flex;
-  align-items: flex-start;
-  padding: 12px 15px;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  background-color: white;
-  margin-bottom: 8px;
-  transform: translateX(120%);
-  opacity: 0;
-  transition: transform 0.3s ease, opacity 0.3s ease;
-  overflow: hidden;
-  max-width: 100%;
-  
-  &.notification-enter {
-    animation: slideIn 0.3s forwards;
+  .bi {
+    color: var(--xp);
   }
-  
-  &.notification-show {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  
-  &.notification-exit {
-    animation: slideOut 0.3s forwards;
+
+  &.is-error .bi {
+    color: var(--danger);
   }
 }
 
-.notification-icon {
-  margin-right: 12px;
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.notification-content {
-  flex-grow: 1;
-}
-
-.notification-message {
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-// Type-specific styles
-.notification-success {
-  border-left: 4px solid #28a745;
-  
-  .notification-icon {
-    color: #28a745;
-  }
-}
-
-// Animations
-@keyframes slideIn {
+@keyframes slide-in {
   from {
-    transform: translateX(120%);
     opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes slideOut {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateX(120%);
-    opacity: 0;
+    transform: translateX(2rem);
   }
 }

@@ -1,122 +1,91 @@
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page">
+  <header class="page-head">
     <h1>My Tasks</h1>
-    <a routerLink="/tasks/new" class="btn btn-primary">
-      <i class="bi bi-plus"></i> Create Task
-    </a>
+    <a routerLink="/tasks/new" class="btn btn-primary">Create Task</a>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filter tasks">
+    @for (filter of filters; track filter.value) {
+    <button
+      type="button"
+      [attr.aria-pressed]="currentFilter() === filter.value"
+      (click)="applyFilter(filter.value)"
+    >
+      {{ filter.label }}
+    </button>
+    }
   </div>
 
-  <!-- Filters -->
-  <div class="btn-group mb-4">
-    <button
-      (click)="applyFilter('all')"
-      class="btn"
-      [class.btn-primary]="currentFilter() === 'all'"
-      [class.btn-outline-primary]="currentFilter() !== 'all'"
-    >
-      All
-    </button>
-    <button
-      (click)="applyFilter('daily')"
-      class="btn"
-      [class.btn-primary]="currentFilter() === 'daily'"
-      [class.btn-outline-primary]="currentFilter() !== 'daily'"
-    >
-      Daily
-    </button>
-    <button
-      (click)="applyFilter('missions')"
-      class="btn"
-      [class.btn-primary]="currentFilter() === 'missions'"
-      [class.btn-outline-primary]="currentFilter() !== 'missions'"
-    >
-      Missions
-    </button>
-    <button
-      (click)="applyFilter('completed')"
-      class="btn"
-      [class.btn-primary]="currentFilter() === 'completed'"
-      [class.btn-outline-primary]="currentFilter() !== 'completed'"
-    >
-      Completed
-    </button>
-  </div>
-
-  <!-- Tasks List -->
   @if (isLoading()) {
-  <div class="d-flex justify-content-center my-5">
-    <div class="spinner-border text-primary" role="status">
+  <div class="loading">
+    <div class="spinner-border" role="status">
       <span class="visually-hidden">Loading...</span>
     </div>
   </div>
-  } @else { @if (filteredTasks().length > 0) {
-  <div class="list-group" role="list">
+  } @else if (filteredTasks().length === 0) {
+  <div class="empty">
+    <h2>No tasks found</h2>
+    <p>Create a new task, or choose another filter.</p>
+  </div>
+  } @else {
+  <div class="task-list" role="list">
     @for (task of filteredTasks(); track task.id) {
-    <div
-      role="listitem"
-      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
-    >
-      <div
-        class="task-content"
-        [class.text-decoration-line-through]="
-          task.isCompleted || completedTodayIds.includes(task.id)
-        "
+    <div class="task-row" role="listitem" [class.is-done]="isDone(task)">
+      @if (isDone(task)) {
+      <span class="task-check is-done">
+        <i class="bi bi-check-lg" aria-hidden="true"></i>
+        <span class="visually-hidden">Completed</span>
+      </span>
+      } @else {
+      <a
+        class="task-check"
+        [routerLink]="['/tasks', task.id]"
+        aria-label="Complete"
       >
-        <div class="d-flex align-items-center">
-          <span
-            class="badge me-2"
-            [class.bg-info]="task.type === 'daily'"
-            [class.bg-warning]="task.type === 'mission'"
-          >
-            {{ task.type === "daily" ? "Daily" : "Mission" }}
-          </span>
-          <h5 class="mb-1">{{ task.title }}</h5>
-        </div>
+        <i class="bi bi-check-lg" aria-hidden="true"></i>
+      </a>
+      }
+
+      <div class="task-main">
+        <h2 class="task-title">{{ task.title }}</h2>
         @if (task.description) {
-        <p class="mb-1 text-secondary">{{ task.description }}</p>
+        <p>{{ task.description }}</p>
         }
-        <div class="d-flex mt-2">
-          <small class="me-3">
-            <i class="bi bi-star-fill text-warning"></i> {{ task.xpReward }} XP
-          </small>
-          <small>
-            <i class="bi bi-coin text-warning"></i> {{ task.coinReward }} coins
-          </small>
+        <div class="task-meta">
+          <span>{{ task.type === "daily" ? "Daily" : "Mission" }}</span>
+          @if (task.dueDate && !isDone(task)) {
+          <span>Due {{ task.dueDate | date : "mediumDate" }}</span>
+          }
         </div>
       </div>
 
-      <div class="d-flex">
-        @if (!task.isCompleted && !completedTodayIds.includes(task.id)) {
+      <div class="task-rewards">
+        <span class="reward-xp">{{ task.xpReward }} XP</span>
+        <span class="reward-coins">
+          <i class="bi bi-coin" aria-hidden="true"></i>
+          {{ task.coinReward }} coins
+        </span>
+      </div>
+
+      <div class="task-actions">
         <a
-          [routerLink]="['/tasks', task.id]"
-          class="btn btn-success btn-sm me-2"
-          aria-label="Complete"
-        >
-          <i class="bi bi-check-lg"></i>
-        </a>
-        }
-        <a
+          class="icon-btn"
           [routerLink]="['/tasks', task.id, 'edit']"
-          class="btn btn-primary btn-sm me-2"
           aria-label="Edit"
         >
-          <i class="bi bi-pencil"></i>
+          <i class="bi bi-pencil" aria-hidden="true"></i>
         </a>
         <button
+          type="button"
+          class="icon-btn is-danger"
           (click)="deleteTask(task.id)"
-          class="btn btn-danger btn-sm"
           aria-label="Delete"
         >
-          <i class="bi bi-trash"></i>
+          <i class="bi bi-trash" aria-hidden="true"></i>
         </button>
       </div>
     </div>
     }
   </div>
-  } @else {
-  <div class="alert alert-info text-center py-5">
-    <i class="bi bi-inbox-fill fs-1 d-block mb-3"></i>
-    <p class="mb-0">No tasks found. Create a new task to get started!</p>
-  </div>
-  } }
+  }
 </div>

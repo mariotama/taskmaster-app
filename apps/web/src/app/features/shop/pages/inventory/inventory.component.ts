@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ItemArtComponent } from '../../../../shared/components/item-art/item-art.component';
 import { ShopService } from '../../../../shared/services/shop.service';
 import {
   EquipmentType,
@@ -11,7 +12,7 @@ import {
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ItemArtComponent],
   templateUrl: './inventory.component.html',
   styleUrls: ['./inventory.component.scss'],
 })
@@ -33,9 +34,27 @@ export class InventoryComponent implements OnInit {
   successMessage = signal<string>('');
   isUpdating = signal<number | null>(null);
 
-  // Enum mappings for template
-  equipmentTypes = EquipmentType;
-  rarities = Rarity;
+  // What the user wears: one item of each type at most
+  slots = computed(() =>
+    [
+      { type: EquipmentType.HEAD, label: 'Head' },
+      { type: EquipmentType.BODY, label: 'Body' },
+      { type: EquipmentType.ACCESSORY, label: 'Accessory' },
+    ].map((slot) => ({
+      ...slot,
+      item: this.inventory().find(
+        (item) => item.isEquipped && item.equipment.type === slot.type
+      )?.equipment,
+    }))
+  );
+
+  filters = [
+    { value: 'all', label: 'All Items' },
+    { value: 'equipped', label: 'Equipped' },
+    { value: EquipmentType.HEAD, label: 'Head' },
+    { value: EquipmentType.BODY, label: 'Body' },
+    { value: EquipmentType.ACCESSORY, label: 'Accessory' },
+  ];
 
   ngOnInit(): void {
     this.loadInventory();

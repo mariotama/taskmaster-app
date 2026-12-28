@@ -8,12 +8,13 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProgressionResult } from '../../../../shared/models/progression.model';
+import { XpProgressBarComponent } from '../../../../shared/components/xp-progress-bar/xp-progress-bar.component';
 import { NotificationService } from '../../../../shared/services/notification.service';
 
 @Component({
   selector: 'app-task-complete',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, XpProgressBarComponent],
   templateUrl: './task-complete.component.html',
   styleUrls: ['./task-complete.component.scss'],
 })
@@ -57,11 +58,11 @@ export class TaskCompleteComponent implements OnInit {
     // Set up animation sequence timers
     setTimeout(() => {
       this.coinAnimationComplete = true;
-    }, 2000);
+    }, 600);
 
     setTimeout(() => {
       this.xpAnimationComplete = true;
-    }, 3500);
+    }, 1200);
   }
 
   onClose(): void {

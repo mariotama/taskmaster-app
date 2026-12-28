@@ -7,15 +7,15 @@ import {
   Validators,
   ReactiveFormsModule,
 } from '@angular/forms';
+import { AuthIntroComponent } from '../../components/auth-intro/auth-intro.component';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { strictEmailValidator } from '../../../../shared/validators/email.validator';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, RouterLink, ReactiveFormsModule],
+  imports: [CommonModule, RouterLink, ReactiveFormsModule, AuthIntroComponent],
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss'],
 })
 export class RegisterComponent {
   private fb = inject(FormBuilder);

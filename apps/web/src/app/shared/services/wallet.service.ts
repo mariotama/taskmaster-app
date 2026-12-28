@@ -1,5 +1,5 @@
-import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
 import { ApiService } from '../../core/http/api.service';
 import { Transaction, Wallet } from '../../shared/models/wallet.model';
 
@@ -9,11 +9,16 @@ import { Transaction, Wallet } from '../../shared/models/wallet.model';
 export class WalletService {
   private apiService = inject(ApiService);
 
+  // The balance every screen shows, from the last time it was read
+  coins = signal<number>(0);
+
   /**
    * Get user's wallet information
    */
   getWallet(): Observable<Wallet> {
-    return this.apiService.get<Wallet>('wallet');
+    return this.apiService
+      .get<Wallet>('wallet')
+      .pipe(tap((wallet) => this.coins.set(wallet.coins)));
   }
 
   /**

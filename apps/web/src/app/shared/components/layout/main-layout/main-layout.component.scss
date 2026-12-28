@@ -1,0 +1,28 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
+footer {
+  padding: 1.25rem;
+  color: var(--muted);
+  font-size: 0.925rem;
+  text-align: center;
+  border-top: 1px solid var(--line);
+
+  p {
+    margin: 0;
+  }
+}
+
+// Room for the navigation, which is at the bottom on a phone
+@media (max-width: 767.98px) {
+  footer {
+    padding-bottom: 6rem;
+  }
+}
