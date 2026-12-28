@@ -60,6 +60,16 @@ npm run start:dev
 
 The API runs at `http://localhost:3000/api/v1` and the docs at `http://localhost:3000/api/docs`.
 
+## Database migrations
+
+Pending migrations run when the API starts. After changing an entity, generate a new one, review it and commit it:
+
+```bash
+npm run migration:generate -- src/database/migrations/DescribeTheChange
+```
+
+`npm run migration:revert` undoes the last one. These commands read the database settings from `.env`.
+
 ## Tests
 
 ```bash
