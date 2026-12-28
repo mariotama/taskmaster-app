@@ -2,7 +2,7 @@
 
 REST API for **TaskMaster**, a gamified to-do app: completing tasks earns XP and coins, users level up, unlock achievements and spend coins on equipment that boosts their rewards.
 
-Final project of my Web Application Development degree (DAW, 2025). The Angular client lives in **[TaskMasterFrontend](https://github.com/mariotama/TaskMasterFrontend)**.
+Final project of my Web Application Development degree (DAW, 2025). The Angular client lives in **[apps/web](../web)**.
 
 ![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![Swagger](https://img.shields.io/badge/OpenAPI-Swagger-85EA2D?logo=swagger&logoColor=black)
 

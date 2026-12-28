@@ -2,7 +2,7 @@
 
 Angular client for **TaskMaster**, a gamified to-do app: complete your daily tasks and missions to earn XP and coins, level up, unlock achievements and buy equipment that boosts your rewards.
 
-Final project of my Web Application Development degree (DAW, 2025). The REST API lives in **[TaskMasterBackend](https://github.com/mariotama/TaskMasterBackend)**.
+Final project of my Web Application Development degree (DAW, 2025). The REST API lives in **[apps/api](../api)**.
 
 ![Angular](https://img.shields.io/badge/Angular-19-DD0031?logo=angular) ![NgRx](https://img.shields.io/badge/NgRx-BA2BD2?logo=ngrx) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
 
@@ -30,7 +30,7 @@ src/app/
 
 ## Run locally
 
-Requirements: Node.js 20+ and the [backend](https://github.com/mariotama/TaskMasterBackend) running on port 3000.
+Requirements: Node.js 20+ and the [backend](../api) running on port 3000.
 
 1. Point `apiUrl` in `src/environments/environment.ts` to `http://localhost:3000/api/v1`.
 2. Then:
