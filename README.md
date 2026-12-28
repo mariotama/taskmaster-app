@@ -28,11 +28,11 @@ Each one now has tests that fail if it comes back.
 
 | Defect | Fix |
 | --- | --- |
-| Registering and logging in returned the password hash | [#5](https://github.com/mariotama/taskmaster-app/pull/5) |
-| Any user could list and delete other users | [#6](https://github.com/mariotama/taskmaster-app/pull/6) |
-| Achievements never unlocked: the API looked for names that did not exist | [#8](https://github.com/mariotama/taskmaster-app/pull/8) |
-| Of eight simultaneous purchases of one item, seven were accepted and one was charged | [#9](https://github.com/mariotama/taskmaster-app/pull/9) |
-| Daily tasks changed day at midnight UTC, not in the user's time zone | [#10](https://github.com/mariotama/taskmaster-app/pull/10) |
+| Registering and logging in returned the password hash | [49b4722](https://github.com/mariotama/taskmaster-app/commit/49b4722) |
+| Any user could list and delete other users | [07d6f3b](https://github.com/mariotama/taskmaster-app/commit/07d6f3b) |
+| Achievements never unlocked: the API looked for names that did not exist | [ce9d421](https://github.com/mariotama/taskmaster-app/commit/ce9d421) |
+| Of eight simultaneous purchases of one item, seven were accepted and one was charged | [d73a73c](https://github.com/mariotama/taskmaster-app/commit/d73a73c) |
+| Daily tasks changed day at midnight UTC, not in the user's time zone | [f15685f](https://github.com/mariotama/taskmaster-app/commit/f15685f) |
 
 ## How I work
 
