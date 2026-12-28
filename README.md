@@ -14,7 +14,7 @@ TaskMaster is a gamified to-do app: completing tasks earns XP and coins to level
 
 | Level | Tool | Tests | What they check |
 | --- | --- | --- | --- |
-| E2E | Playwright | 16 | Registration, login, tasks and shop in the browser |
+| E2E | Playwright | 17 | Registration, login, tasks and shop in the browser |
 | E2E | Cypress | 4 | The main flows, on the same image as the demo |
 | API | Playwright | 68 | Business rules, permissions, validation and simultaneous requests |
 | Integration | Jest and PostgreSQL | 3 | What only a real database can show, such as locks |
