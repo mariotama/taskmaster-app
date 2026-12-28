@@ -39,6 +39,10 @@ import { ScheduleModule } from '@nestjs/schedule';
         JWT_SECRET: Joi.string().required(),
         JWT_EXPIRATION: Joi.string().default('1d'),
 
+        // Optional: creates an admin on start when both are set
+        ADMIN_EMAIL: Joi.string().email(),
+        ADMIN_PASSWORD: Joi.string().min(6),
+
         FRONTEND_URL: Joi.string().default('*'),
       }),
     }),

@@ -25,7 +25,6 @@ export class LoginComponent {
   private route = inject(ActivatedRoute);
 
   loginForm: FormGroup = this.fb.group({
-    username: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, strictEmailValidator()]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
@@ -43,7 +42,6 @@ export class LoginComponent {
 
     const credentials: LoginCredentials = {
       email: this.loginForm.get('email')?.value,
-      username: this.loginForm.get('username')?.value,
       password: this.loginForm.get('password')?.value,
     };
 
@@ -63,7 +61,7 @@ export class LoginComponent {
           error?.status === 404
         ) {
           this.errorMessage =
-            'Invalid email, username, or password. Please check your credentials and try again.';
+            'Invalid email or password. Please check your credentials and try again.';
         } else if (error?.status === 0) {
           this.errorMessage =
             'Unable to connect to the server. Please check your internet connection.';

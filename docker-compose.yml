@@ -26,6 +26,8 @@ services:
       DB_NAME: ${DB_NAME:-taskmaster}
       JWT_SECRET: ${JWT_SECRET:-local-development-only}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-1d}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-local-admin-password}
       FRONTEND_URL: http://localhost:${WEB_PORT:-4200}
     ports:
       - "${API_PORT:-3000}:3000"

@@ -5,12 +5,14 @@ import {
   Matches,
   IsOptional,
 } from 'class-validator';
+import { Lowercase } from '../../../common/transformers/lowercase.transformer';
 
 /**
  * DTO to update a user
  * All fields are optional
  */
 export class UpdateUserDto {
+  @Lowercase()
   @IsEmail({}, { message: 'Please use a valid e-mail' })
   @IsOptional()
   email?: string;

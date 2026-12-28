@@ -13,7 +13,7 @@ docker compose up --build --wait
 - Web: http://localhost:4200
 - API docs: http://localhost:3000/api/docs
 
-Register any user to start. To stop it, run `docker compose down`; add `-v` to delete the data too.
+Register any user to start, or log in as the local admin: `admin@example.com` / `local-admin-password`. To stop it, run `docker compose down`; add `-v` to delete the data too.
 
 Ports and credentials have local defaults. To change them, copy `.env.example` to `.env`.
 

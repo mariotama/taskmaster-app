@@ -10,6 +10,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { UserRole } from 'src/shared/enums/user-role.enum';
 import { EquipmentType } from 'src/shared/enums/equipment-type.enum';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { User } from '../user/entities/user.entity';
@@ -61,6 +64,8 @@ export class ShopController {
    * @returns created equipment
    */
   @Post('catalog')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
   async createEquipment(
     @Body() createEquipmentDto: CreateEquipmentDto,
   ): Promise<EquipmentResponseDto> {

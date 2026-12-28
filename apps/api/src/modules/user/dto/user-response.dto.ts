@@ -1,4 +1,5 @@
 import { Exclude, Expose, Type } from 'class-transformer';
+import { UserRole } from '../../../shared/enums/user-role.enum';
 
 /**
  * DTO for answers that include user information
@@ -13,6 +14,9 @@ export class UserResponseDto {
 
   @Expose()
   username: string;
+
+  @Expose()
+  role: UserRole;
 
   @Expose()
   profileImageUrl?: string;

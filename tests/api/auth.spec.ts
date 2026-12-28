@@ -41,9 +41,9 @@ test.describe('AC-AUTH-02: no response includes the password or its hash', () =>
   });
 
   test('on login', async ({ request, user }) => {
-    const { email, username, password } = user;
+    const { email, password } = user;
     await expectNoPassword(
-      await request.post('auth/login', { data: { email, username, password } }),
+      await request.post('auth/login', { data: { email, password } }),
     );
   });
 
@@ -107,12 +107,12 @@ test('AC-AUTH-07: an unknown email and a wrong password return the same 401', as
   const wrongPassword = await request.post('auth/login', {
     data: {
       email: user.email,
-      username: user.username,
       password: 'not-the-password',
     },
   });
+  const unknown = newCredentials();
   const unknownEmail = await request.post('auth/login', {
-    data: newCredentials(),
+    data: { email: unknown.email, password: unknown.password },
   });
 
   expect(wrongPassword.status()).toBe(401);
@@ -133,5 +133,48 @@ test.describe('AC-AUTH-08: a private route returns 401', () => {
       headers: { Authorization: 'Bearer not-a-token' },
     });
     expect(response.status()).toBe(401);
+  });
+});
+
+test('AC-AUTH-06: I log in with only my email and password', async ({
+  request,
+  user,
+}) => {
+  const response = await request.post('auth/login', {
+    data: { email: user.email, password: user.password },
+  });
+
+  expect(response.status()).toBe(200);
+  expect((await response.json()).data.user.email).toBe(user.email);
+});
+
+test('AC-AUTH-10: changing my email to one already in use returns 409', async ({
+  request,
+  user,
+}) => {
+  const other = newCredentials();
+  await request.post('auth/register', { data: other });
+
+  const response = await request.patch('users/profile', {
+    headers: user.headers,
+    data: { email: other.email },
+  });
+
+  expect(response.status()).toBe(409);
+});
+
+test.describe('AC-AUTH-11: emails are not case-sensitive', () => {
+  test('on login', async ({ request, user }) => {
+    const response = await request.post('auth/login', {
+      data: { email: user.email.toUpperCase(), password: user.password },
+    });
+    expect(response.status()).toBe(200);
+  });
+
+  test('when checking if an email is in use', async ({ request, user }) => {
+    const response = await request.post('auth/register', {
+      data: { ...newCredentials(), email: user.email.toUpperCase() },
+    });
+    expect(response.status()).toBe(409);
   });
 });

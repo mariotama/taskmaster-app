@@ -5,8 +5,10 @@ import {
   Matches,
   MinLength,
 } from 'class-validator';
+import { Lowercase } from '../../../common/transformers/lowercase.transformer';
 
 export class RegisterDto {
+  @Lowercase()
   @IsEmail({}, { message: 'Please, use a valid e-mail' })
   @IsNotEmpty({ message: 'E-mail is mandatory' })
   email: string;

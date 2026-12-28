@@ -12,6 +12,7 @@ import { Task } from '../../task/entities/task.entity';
 import { Achievement } from '../../achievement/entities/achievement.entity';
 import { UserEquipment } from '../../shop/entities/user-equipment.entity';
 import { UserSettings } from './user-settings.entity';
+import { UserRole } from '../../../shared/enums/user-role.enum';
 
 /**
  * Main user entity
@@ -32,6 +33,9 @@ export class User {
   @Exclude()
   @Column({ select: false })
   password: string;
+
+  @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
+  role: UserRole;
 
   @Column({ nullable: true })
   profileImageUrl: string;

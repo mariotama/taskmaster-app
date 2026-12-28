@@ -20,6 +20,9 @@ import { TaskType } from 'src/shared/enums/task-type.enum';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { ProgressionResult } from 'src/shared/interfaces/progression-result.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { UserRole } from 'src/shared/enums/user-role.enum';
 
 /**
  * Controller for tasks
@@ -158,7 +161,8 @@ export class TaskController {
    * @returns daily tasks
    */
   @Post('reset-daily')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN)
   async resetDailyTasks() {
     return this.taskService.forceResetDailyTasks();
   }

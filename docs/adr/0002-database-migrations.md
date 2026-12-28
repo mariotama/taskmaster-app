@@ -1,6 +1,6 @@
 # ADR 0002. Versioned migrations for the database schema
 
-**Date:** 28 December 2026 · **Status:** proposed
+**Date:** 28 December 2026 · **Status:** accepted
 
 ## Context
 
