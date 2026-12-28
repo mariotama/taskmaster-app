@@ -4,6 +4,7 @@ import {
   PrimaryGeneratedColumn,
   ManyToOne,
   CreateDateColumn,
+  Index,
 } from 'typeorm';
 import { Wallet } from './wallet.entity';
 import { TransactionType } from '../../../shared/enums/transaction-type.enum';
@@ -29,6 +30,7 @@ export class Transaction {
   @CreateDateColumn()
   createdAt: Date;
 
+  @Index()
   @ManyToOne(() => Wallet, (wallet) => wallet.transactions, {
     onDelete: 'CASCADE',
   })

@@ -1,6 +1,6 @@
 # 005. Performance
 
-**Status:** draft
+**Status:** implemented
 
 **Goal:** the API stays fast with a year of data and more traffic than the demo expects.
 
@@ -14,9 +14,9 @@
 
 | ID | Criterion | Today |
 | --- | --- | --- |
-| AC-PERF-01 | 95% of the reads answer in under 100 ms | **Fail** |
-| AC-PERF-02 | 95% of the writes answer in under 200 ms | **Fail** |
-| AC-PERF-03 | At least 99% of the requests succeed, and the API keeps up with everyone who arrives | **Fail** |
+| AC-PERF-01 | 95% of the reads answer in under 100 ms | Pass |
+| AC-PERF-02 | 95% of the writes answer in under 200 ms | Pass |
+| AC-PERF-03 | At least 99% of the requests succeed, and the API keeps up with everyone who arrives | Pass |
 
 ## Out of scope
 
