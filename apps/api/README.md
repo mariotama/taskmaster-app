@@ -74,7 +74,7 @@ npm run migration:generate -- src/database/migrations/DescribeTheChange
 
 ```bash
 npm run test       # unit tests
-npm run test:e2e   # end-to-end tests
+npm run test:integration   # integration tests, need PostgreSQL
 ```
 
 ## Status
