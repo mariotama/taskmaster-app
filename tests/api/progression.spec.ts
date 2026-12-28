@@ -1,6 +1,7 @@
 import type { APIRequestContext } from '@playwright/test';
 import { expect, test, type RegisteredUser } from '../support/fixtures';
-import { createTask, getProgress, type TaskData } from '../support/tasks';
+import { buy } from '../support/shop';
+import { createTask, earn, getProgress } from '../support/tasks';
 
 interface Achievement {
   name: string;
@@ -10,20 +11,6 @@ interface Achievement {
 interface Transaction {
   amount: number;
   description: string;
-}
-
-/** Creates a task, completes it and returns the progression result. */
-async function earn(
-  request: APIRequestContext,
-  user: RegisteredUser,
-  reward: Pick<TaskData, 'xpReward' | 'coinReward'>,
-) {
-  const id = await createTask(request, user, reward);
-  const response = await request.post(`tasks/${id}/complete`, {
-    headers: user.headers,
-  });
-  expect(response.status(), 'complete the test task').toBe(201);
-  return (await response.json()).data;
 }
 
 /** The coins received for unlocking achievements, from the wallet history. */
@@ -70,13 +57,8 @@ test('AC-PROG-03: a +5% XP item turns 100 XP into 105', async ({
   await earn(request, user, { xpReward: 1, coinReward: 50 });
   await earn(request, user, { xpReward: 1, coinReward: 50 });
 
-  const shop = await request.get('shop', { headers });
-  const items: { id: number; name: string }[] = (await shop.json()).data;
-  const cap = items.find(({ name }) => name === 'Basic Cap');
-  const purchase = await request.post(`shop/purchase/${cap?.id}`, { headers });
-  expect(purchase.status()).toBe(201);
-  const owned = (await purchase.json()).data;
-  const equip = await request.post(`shop/equip/${owned.id}`, { headers });
+  const ownedId = await buy(request, user, 'Basic Cap');
+  const equip = await request.post(`shop/equip/${ownedId}`, { headers });
   expect(equip.status()).toBe(201);
 
   const result = await earn(request, user, { xpReward: 100, coinReward: 0 });

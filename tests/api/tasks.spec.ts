@@ -235,3 +235,22 @@ test('AC-TASK-13: asking for page 0 of the history returns 400', async ({
   });
   expect(response.status()).toBe(400);
 });
+
+test('AC-TASK-16: changing the type of a completed task returns 400', async ({
+  request,
+  user,
+}) => {
+  const id = await createTask(request, user, { type: 'daily' });
+  const edit = (data: object) =>
+    request.patch(`tasks/${id}`, { headers: user.headers, data });
+
+  // Before completing it, the type can change
+  expect((await edit({ type: 'mission' })).status()).toBe(200);
+  expect((await edit({ type: 'daily' })).status()).toBe(200);
+  await request.post(`tasks/${id}/complete`, { headers: user.headers });
+
+  expect((await edit({ type: 'mission' })).status()).toBe(400);
+  // Sending the same type, as the web form does, is still valid
+  const sameType = await edit({ type: 'daily', title: 'New title' });
+  expect(sameType.status()).toBe(200);
+});
