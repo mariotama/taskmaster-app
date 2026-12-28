@@ -1,5 +1,7 @@
 import { adminHeaders } from '../support/admin';
 import { expect, test } from '../support/fixtures';
+import { buy } from '../support/shop';
+import { earn } from '../support/tasks';
 import { newCredentials } from '../support/users';
 
 const item = {
@@ -73,4 +75,25 @@ test.describe('AC-AUTH-09: a user cannot make themselves an admin', () => {
     });
     expect(response.status()).toBe(400);
   });
+});
+
+test('AC-AUTH-14: an admin can delete a user together with their data', async ({
+  request,
+  user,
+}) => {
+  // Leave data in every table: tasks, history, wallet, achievements and items
+  await earn(request, user, { xpReward: 10, coinReward: 50 });
+  await buy(request, user, 'Focus Stone');
+  const profile = await request.get('users/profile', { headers: user.headers });
+  const { id } = (await profile.json()).data;
+  const headers = await adminHeaders(request);
+
+  const response = await request.delete(`users/${id}`, { headers });
+  expect(response.status()).toBe(200);
+
+  expect((await request.get(`users/${id}`, { headers })).status()).toBe(404);
+  const login = await request.post('auth/login', {
+    data: { email: user.email, password: user.password },
+  });
+  expect(login.status()).toBe(401);
 });

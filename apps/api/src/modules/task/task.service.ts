@@ -123,13 +123,35 @@ export class TaskService {
     userId: number,
     updateTaskDto: UpdateTaskDto,
   ): Promise<Task> {
-    // Verify that the task exists and belongs to user
-    const task = await this.findOne(id, userId);
+    return this.taskRepository.manager.transaction(async (manager) => {
+      // Lock the user, so the task is not completed while it is being edited
+      await manager.findOne(User, {
+        where: { id: userId },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-    // Update fields
-    Object.assign(task, updateTaskDto);
+      const task = await manager.findOne(Task, {
+        where: { id, user: { id: userId } },
+      });
 
-    return this.taskRepository.save(task);
+      if (!task) {
+        throw new NotFoundException('Task not found');
+      }
+
+      // Each type limits its reward in its own way, so changing it would allow
+      // collecting the same reward twice
+      if (
+        updateTaskDto.type &&
+        updateTaskDto.type !== task.type &&
+        (await manager.existsBy(TaskCompletion, { task: { id } }))
+      ) {
+        throw new BadRequestException(
+          'The type of a completed task cannot change',
+        );
+      }
+
+      return manager.save(Object.assign(task, updateTaskDto));
+    });
   }
 
   /**

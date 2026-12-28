@@ -12,6 +12,7 @@ import {
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { Rarity } from 'src/shared/enums/rarity.enum';
 import { UserRole } from 'src/shared/enums/user-role.enum';
 import { EquipmentType } from 'src/shared/enums/equipment-type.enum';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -52,7 +53,8 @@ export class ShopController {
   async getAllEquipment(
     @Query('type', new ParseEnumPipe(EquipmentType, { optional: true }))
     type?: EquipmentType,
-    @Query('rarity') rarity?: string,
+    @Query('rarity', new ParseEnumPipe(Rarity, { optional: true }))
+    rarity?: Rarity,
     @Query('minLevel', new ParseIntPipe({ optional: true })) minLevel?: number,
   ): Promise<EquipmentResponseDto[]> {
     return this.shopService.findAllEquipment({ type, rarity, minLevel });

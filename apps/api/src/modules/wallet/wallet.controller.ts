@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  ParseIntPipe,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { WalletService } from './wallet.service';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { User } from '../user/entities/user.entity';
@@ -12,7 +6,7 @@ import {
   TransactionResponseDto,
   WalletResponseDto,
 } from './dto/transaction.dto';
-import { TransactionType } from 'src/shared/enums/transaction-type.enum';
+import { PaginationDto } from 'src/common/dto/pagination.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 /**
@@ -43,8 +37,7 @@ export class WalletController {
   @Get('transactions')
   async getTransactionHistory(
     @CurrentUser() user: User,
-    @Query('page', new ParseIntPipe({ optional: true })) page = 1,
-    @Query('limit', new ParseIntPipe({ optional: true })) limit = 10,
+    @Query() { page, limit }: PaginationDto,
   ): Promise<{ transactions: TransactionResponseDto[]; total: number }> {
     return this.walletService.getTransactionHistory(user.id, page, limit);
   }
@@ -66,17 +59,9 @@ export class WalletController {
       5,
     );
 
-    // Calculate incomes and outcomes (simple implementation)
-    let totalIncome = 0;
-    let totalExpense = 0;
-
-    for (const transaction of transactions) {
-      if (transaction.type === TransactionType.INCOME) {
-        totalIncome += transaction.amount;
-      } else {
-        totalExpense += transaction.amount;
-      }
-    }
+    const { totalIncome, totalExpense } = await this.walletService.getTotals(
+      user.id,
+    );
 
     return {
       currentBalance: wallet.coins,

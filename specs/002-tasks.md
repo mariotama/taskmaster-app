@@ -25,7 +25,7 @@ A **mission** is completed once. A **daily** task can be completed once a day.
 | AC-TASK-13 | Asking for page 0 of the history returns 400 | Pass |
 | AC-TASK-14 | On the web, Cancel returns to the list without saving | **Fail** |
 | AC-TASK-15 | On the web, editing a task worth 0 coins shows 0 | **Fail** (shows 5) |
-| AC-TASK-16 | Changing the type of a task that has been completed returns 400 | **Fail** (a daily task turned into a mission gives its reward twice in a day) |
+| AC-TASK-16 | Changing the type of a task that has been completed returns 400 | Pass |
 
 ## Proposed decisions
 

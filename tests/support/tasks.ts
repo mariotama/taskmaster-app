@@ -49,3 +49,17 @@ export async function getProgress(
     coins: (await wallet.json()).data.coins,
   };
 }
+
+/** Creates a task, completes it and returns the progression result. */
+export async function earn(
+  request: APIRequestContext,
+  user: RegisteredUser,
+  reward: Pick<TaskData, 'xpReward' | 'coinReward'>,
+) {
+  const id = await createTask(request, user, reward);
+  const response = await request.post(`tasks/${id}/complete`, {
+    headers: user.headers,
+  });
+  expect(response.status(), 'complete the test task').toBe(201);
+  return (await response.json()).data;
+}
