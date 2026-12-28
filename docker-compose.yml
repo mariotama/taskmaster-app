@@ -53,5 +53,34 @@ services:
       timeout: 3s
       retries: 20
 
+  # Load test, only with: docker compose run --rm k6
+  seed:
+    image: postgres:16-alpine
+    profiles: [load]
+    environment:
+      PGHOST: db
+      PGUSER: ${DB_USERNAME:-taskmaster}
+      PGPASSWORD: ${DB_PASSWORD:-taskmaster}
+      PGDATABASE: ${DB_NAME:-taskmaster}
+    volumes:
+      - ./performance:/performance:ro
+    command: psql -q -v ON_ERROR_STOP=1 -f /performance/seed.sql
+    depends_on:
+      # The API creates the tables when it starts
+      api:
+        condition: service_healthy
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [load]
+    environment:
+      API_URL: http://api:3000
+    volumes:
+      - ./performance:/performance:ro
+    command: run /performance/load.ts
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
 volumes:
   db-data:
