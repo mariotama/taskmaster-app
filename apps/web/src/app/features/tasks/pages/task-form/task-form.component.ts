@@ -32,8 +32,8 @@ export class TaskFormComponent implements OnInit {
 
   // For template binding
   taskTypes = [
-    { value: TaskType.DAILY, label: 'Daily' },
-    { value: TaskType.MISSION, label: 'Mission' },
+    { value: TaskType.DAILY, label: 'Daily', hint: 'Comes back every day' },
+    { value: TaskType.MISSION, label: 'Mission', hint: 'You finish it once' },
   ];
 
   ngOnInit(): void {

@@ -1,0 +1,59 @@
+.sample {
+  max-width: 30rem;
+}
+
+ul {
+  margin: 0 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.7rem 0;
+
+  & + li {
+    border-top: 1px solid var(--pine-raised);
+  }
+
+  > .bi {
+    color: var(--xp-bright);
+  }
+}
+
+.title {
+  flex: 1;
+}
+
+.sample .reward-coins {
+  min-width: 3rem;
+}
+
+.level {
+  --hex-size: 2.75rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.track {
+  flex: 1;
+}
+
+.track-fill {
+  width: 70%;
+}
+
+.next {
+  color: var(--on-pine-muted);
+  background: var(--pine-raised);
+}
+
+// On a phone the form comes first
+@media (max-width: 767.98px) {
+  .sample {
+    display: none;
+  }
+}

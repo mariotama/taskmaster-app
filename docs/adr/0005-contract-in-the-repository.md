@@ -1,6 +1,6 @@
 # ADR 0005. Contract tests with Pact, and the contract in the repository
 
-**Date:** 28 December 2026 · **Status:** proposed
+**Date:** 28 December 2026 · **Status:** accepted
 
 ## Context
 

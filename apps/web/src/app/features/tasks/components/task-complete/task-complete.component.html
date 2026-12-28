@@ -1,109 +1,48 @@
 <div class="reward-overlay" *ngIf="showModal">
-  <div class="reward-modal">
-    <div class="reward-header">
-      <h2 class="reward-title">Task Completed!</h2>
-      <button class="reward-close" (click)="onClose()">×</button>
+  <div
+    class="reward-modal on-pine"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reward-title"
+  >
+    <h2 id="reward-title">Task Completed!</h2>
+    <p class="task-name">{{ taskName }}</p>
+
+    <div class="rewards">
+      <div class="reward-item show">
+        <div class="value coins">+{{ result.coinsGained }}</div>
+        <div>Coins</div>
+      </div>
+      <div class="reward-item" [class.show]="coinAnimationComplete">
+        <div class="value xp">+{{ result.xpGained }}</div>
+        <div>XP</div>
+      </div>
     </div>
 
-    <div class="reward-body">
-      <h3 class="task-name">{{ taskName }}</h3>
+    <!-- Its space is kept from the start, so nothing jumps -->
+    <div class="level" [class.show]="xpAnimationComplete">
+      <span class="hex" aria-hidden="true">{{ result.currentLevel }}</span>
+      <app-xp-progress-bar
+        [level]="result.currentLevel"
+        [currentXp]="xpAnimationComplete ? result.currentXp : 0"
+        [xpToNextLevel]="result.xpToNextLevel"
+      ></app-xp-progress-bar>
+    </div>
 
-      <div class="rewards-container">
-        <!-- Coins Reward -->
-        <div
-          class="reward-item"
-          [class.animate]="true"
-          [class.complete]="coinAnimationComplete"
-        >
-          <div class="reward-icon-container">
-            <i class="bi bi-coin reward-icon"></i>
-            <div class="coin-particles">
-              <div class="particle p1"></div>
-              <div class="particle p2"></div>
-              <div class="particle p3"></div>
-              <div class="particle p4"></div>
-              <div class="particle p5"></div>
-            </div>
-          </div>
-          <div class="reward-value">+{{ result.coinsGained }}</div>
-          <div class="reward-label">Coins</div>
-        </div>
-
-        <!-- XP Reward -->
-        <div
-          class="reward-item"
-          [class.animate]="coinAnimationComplete"
-          [class.complete]="xpAnimationComplete"
-        >
-          <div class="reward-icon-container">
-            <i class="bi bi-star reward-icon"></i>
-            <div class="xp-particles">
-              <div class="particle p1"></div>
-              <div class="particle p2"></div>
-              <div class="particle p3"></div>
-              <div class="particle p4"></div>
-              <div class="particle p5"></div>
-            </div>
-          </div>
-          <div class="reward-value">+{{ result.xpGained }}</div>
-          <div class="reward-label">XP</div>
-        </div>
-      </div>
-
-      <!-- Progress Bar -->
-      <div class="progress-section" *ngIf="xpAnimationComplete">
-        <div class="progress-header">
-          <div class="progress-label">Level {{ result.currentLevel }}</div>
-          <div class="progress-values">
-            {{ result.currentXp }} / {{ result.xpToNextLevel }} XP
-          </div>
-        </div>
-
-        <div class="progress-bar">
-          <div
-            class="progress-fill"
-            [style.width.%]="(result.currentXp / result.xpToNextLevel) * 100"
-          ></div>
-        </div>
-
-        <div class="next-level">Next: Level {{ result.currentLevel + 1 }}</div>
-      </div>
-
-      <!-- Achievements (if any) -->
+    <div class="achievements" *ngIf="result.unlockedAchievements?.length">
+      <h3>Achievements Unlocked!</h3>
       <div
-        class="achievements-section"
-        *ngIf="
-          result.unlockedAchievements &&
-          result.unlockedAchievements.length > 0 &&
-          xpAnimationComplete
-        "
+        class="achievement"
+        *ngFor="let achievement of result.unlockedAchievements"
       >
-        <h4 class="achievements-title">Achievements Unlocked!</h4>
-
-        <div class="achievements-list">
-          <div
-            class="achievement-item"
-            *ngFor="let achievement of result.unlockedAchievements"
-          >
-            <i class="bi bi-trophy achievement-icon"></i>
-            <div class="achievement-details">
-              <div class="achievement-name">{{ achievement.name }}</div>
-              <div class="achievement-description">
-                {{ achievement.description }}
-              </div>
-            </div>
-          </div>
+        <i class="bi bi-trophy-fill" aria-hidden="true"></i>
+        <div>
+          <strong>{{ achievement.name }}</strong>
+          <div>{{ achievement.description }}</div>
         </div>
       </div>
-
-      <!-- Continue Button -->
-      <button
-        class="continue-button"
-        [class.show]="xpAnimationComplete"
-        (click)="onClose()"
-      >
-        Continue
-      </button>
     </div>
+
+    <button class="btn continue" (click)="onClose()">Continue</button>
   </div>
 </div>

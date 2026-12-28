@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -17,7 +17,14 @@ export class NavigationComponent implements OnInit {
 
   isAuthenticated = this.authService.isAuthenticated;
   currentUser = this.authService.currentUser;
-  coins = signal<number>(0);
+  coins = this.walletService.coins;
+
+  links = [
+    { path: '/dashboard', label: 'Dashboard', icon: 'house-door' },
+    { path: '/tasks', label: 'Tasks', icon: 'check2-square' },
+    { path: '/shop', label: 'Shop', icon: 'bag' },
+    { path: '/achievements', label: 'Achievements', icon: 'trophy' },
+  ];
 
   ngOnInit(): void {
     if (this.isAuthenticated()) {
@@ -36,9 +43,6 @@ export class NavigationComponent implements OnInit {
 
   loadWallet(): void {
     this.walletService.getWallet().subscribe({
-      next: (wallet) => {
-        this.coins.set(wallet.coins);
-      },
       error: (error) => {
         console.error('Error loading wallet:', error);
       },

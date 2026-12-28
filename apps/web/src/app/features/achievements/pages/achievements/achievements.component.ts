@@ -1,11 +1,9 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../../core/http/api.service';
 import { Achievement } from '../../../../shared/models/achievement.model';
 import { AchievementCardComponent } from '../../components/achievement-card/achievement-card.component';
 import { AchievementFilterPipe } from '../../pipes/achievement-filter.pipe';
-import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-achievements',
@@ -30,6 +28,12 @@ export class AchievementsComponent implements OnInit {
     unlocked: 0,
     percentage: 0,
   });
+
+  filters = [
+    { value: 'all', label: 'All' },
+    { value: 'unlocked', label: 'Unlocked' },
+    { value: 'locked', label: 'Locked' },
+  ];
 
   // Method for obtaining stats achievements
   levelTotal = computed(() => this.countAchievements('level'));

@@ -1,65 +1,41 @@
-.stat-item {
-  padding: 1rem;
+h2 {
+  margin: 0.5rem 0 0.35rem;
+  font-size: 1.35rem;
 }
 
-.stat-value {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #4a6eb5;
+.summary {
+  margin-bottom: 1rem;
+  color: var(--muted);
 }
 
-.stat-label {
-  font-size: 0.9rem;
-  color: #6c757d;
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.recent-activity {
-  margin-top: 1rem;
-}
-
-.activity-item {
+li {
   display: flex;
-  align-items: center;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #e9ecef;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
 }
 
-.activity-item:last-child {
-  border-bottom: none;
+.what {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  time {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
 }
 
-.activity-icon {
-  flex-shrink: 0;
-  margin-right: 0.75rem;
-  font-size: 1.25rem;
-}
-
-.activity-content {
-  flex-grow: 1;
-}
-
-.activity-text {
-  font-weight: 500;
-  font-size: 0.9rem;
-}
-
-.activity-time {
-  font-size: 0.8rem;
-  color: #6c757d;
-}
-
-.activity-rewards {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-size: 0.85rem;
-}
-
-.xp-reward {
-  font-weight: 500;
-  color: #4a6eb5;
-}
-
-.coin-reward {
-  color: #ffc107;
+.gain {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  font-size: 0.925rem;
 }

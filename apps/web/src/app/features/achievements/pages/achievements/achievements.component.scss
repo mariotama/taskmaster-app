@@ -1,54 +1,50 @@
-.achievement-progress {
-  padding: 1rem;
+.summary {
+  margin-bottom: 2rem;
 
-  &-title {
-    font-weight: 600;
-    color: #333;
-  }
-
-  &-percentage {
-    font-weight: 700;
-    font-size: 1.1rem;
-  }
-
-  &-bar {
-    height: 10px;
-    border-radius: 5px;
-  }
-}
-
-.category-card {
-  background-color: #f8f9fa;
-  border-radius: 8px;
-  padding: 1.25rem 1rem;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  height: 100%;
-
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-  }
-
-  .category-icon {
-    font-size: 2rem;
+  p {
     margin-bottom: 0.5rem;
   }
 
-  .category-title {
-    font-weight: 600;
-    margin-bottom: 0.25rem;
-  }
-
-  .category-progress {
-    font-size: 0.9rem;
-    color: #6c757d;
+  strong {
+    font-size: 1.35rem;
   }
 }
 
-// Animation for achievements
-@keyframes unlockGlow {
-  0% { box-shadow: 0 0 5px rgba(255, 193, 7, 0.5); }
-  50% { box-shadow: 0 0 20px rgba(255, 193, 7, 0.8); }
-  100% { box-shadow: 0 0 5px rgba(255, 193, 7, 0.5); }
+.track {
+  --gap: 5px;
+
+  height: 20px;
+}
+
+dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+
+  div {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  dt {
+    font-weight: 400;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 500;
+  }
+}
+
+.medals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.5rem 2rem;
+}
+
+.empty {
+  grid-column: 1 / -1;
 }

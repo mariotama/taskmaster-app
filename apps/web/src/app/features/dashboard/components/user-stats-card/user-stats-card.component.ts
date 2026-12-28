@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { XpProgressBarComponent } from '../../../../shared/components/xp-progress-bar/xp-progress-bar.component';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ApiService } from '../../../../core/http/api.service';
-import { User } from '../../../../shared/models/user.model';
 
 @Component({
   selector: 'app-user-stats-card',
@@ -16,15 +15,12 @@ export class UserStatsCardComponent implements OnInit {
   private authService = inject(AuthService);
   private apiService = inject(ApiService);
 
-  user = signal<User | null>(null);
+  user = this.authService.currentUser;
   userStats = signal<any>(null);
   walletInfo = signal<any>(null);
   isLoading = signal(true);
 
   ngOnInit(): void {
-    // Get current user from AuthService
-    this.user.set(this.authService.currentUser());
-
     // Fetch user stats
     this.apiService.get('users/stats').subscribe({
       next: (data) => {

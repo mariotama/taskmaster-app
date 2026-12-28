@@ -1,0 +1,50 @@
+@use 'tokens' as t;
+
+// Bootstrap, with TaskMaster's values and only the parts the app uses
+@import 'bootstrap/scss/functions';
+
+$primary: t.$xp;
+$secondary: t.$muted;
+$success: t.$xp;
+$danger: t.$danger;
+$body-bg: t.$ground;
+$body-color: t.$ink;
+$border-color: t.$line;
+$font-family-sans-serif: t.$font;
+$border-radius: 8px;
+$border-radius-sm: 6px;
+$btn-font-weight: 500;
+$btn-padding-y: 0.55rem;
+$btn-padding-x: 1.1rem;
+$input-padding-y: 0.6rem;
+$input-bg: t.$surface;
+$input-border-color: #84968c;
+$input-group-addon-bg: t.$ground;
+$form-label-font-weight: 500;
+$headings-font-weight: 600;
+$link-decoration: underline;
+
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/button-group';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/pagination';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/tooltip';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities/api';

@@ -1,0 +1,28 @@
+<div class="auth-brand">
+  <span class="hex"><i class="bi bi-check-lg"></i></span>
+  TaskMaster
+</div>
+
+<p class="auth-pitch">Finish tasks. Level up.</p>
+
+<!-- An example of the game, only to look at -->
+<div class="sample" aria-hidden="true">
+  <ul>
+    @for (task of sample; track task.title) {
+    <li>
+      <i class="bi bi-check-lg"></i>
+      <span class="title">{{ task.title }}</span>
+      <span class="reward-xp">+{{ task.xp }} XP</span>
+      <span class="reward-coins">
+        <i class="bi bi-coin"></i> {{ task.coins }}
+      </span>
+    </li>
+    }
+  </ul>
+
+  <div class="level">
+    <span class="hex">4</span>
+    <div class="track"><div class="track-fill"></div></div>
+    <span class="hex next">5</span>
+  </div>
+</div>

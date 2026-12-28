@@ -1,18 +1,8 @@
-<div class="notification-container">
+<div class="notifications" role="status">
   @for (notification of notifications; track notification.id) {
-  <div
-    class="notification-toast"
-    [ngClass]="'notification-' + notification.type"
-    [class.notification-show]="true"
-    [class.notification-enter]="true"
-  >
-    <div class="notification-icon">
-      <i class="bi" [ngClass]="'bi-' + notification.icon"></i>
-    </div>
-
-    <div class="notification-content">
-      <div class="notification-message">{{ notification.message }}</div>
-    </div>
+  <div class="notification" [class.is-error]="notification.type === 'error'">
+    <i class="bi bi-{{ notification.icon }}" aria-hidden="true"></i>
+    {{ notification.message }}
   </div>
   }
 </div>

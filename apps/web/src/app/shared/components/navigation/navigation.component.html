@@ -1,66 +1,36 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="#">TaskMaster</a>
+<header class="top">
+  <a class="brand" routerLink="/dashboard">
+    <img src="favicon.svg" alt="" width="28" height="28" />
+    TaskMaster
+  </a>
 
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarContent"
-      aria-controls="navbarContent"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
+  @if (isAuthenticated()) {
+  <nav aria-label="Main">
+    @for (link of links; track link.path) {
+    <a
+      [routerLink]="link.path"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
     >
-      <span class="navbar-toggler-icon"></span>
+      <i class="bi bi-{{ link.icon }}" aria-hidden="true"></i>
+      {{ link.label }}
+    </a>
+    }
+  </nav>
+
+  <div class="account">
+    <span class="reward-coins">
+      <i class="bi bi-coin" aria-hidden="true"></i>
+      <span class="visually-hidden">Balance:</span> {{ coins() }}
+    </span>
+    <span class="player">
+      <span class="visually-hidden">Level</span>
+      <span class="hex">{{ currentUser()?.level }}</span>
+      <span class="name">{{ currentUser()?.username }}</span>
+    </span>
+    <button class="btn btn-sm btn-outline-secondary" (click)="logout()">
+      Logout
     </button>
-
-    <div class="collapse navbar-collapse" id="navbarContent">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        @if (isAuthenticated()) {
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active"
-            >Dashboard</a
-          >
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/tasks" routerLinkActive="active"
-            >Tasks</a
-          >
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/shop" routerLinkActive="active"
-            >Shop</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            routerLink="/achievements"
-            routerLinkActive="active"
-            >Achievements</a
-          >
-        </li>
-        }
-      </ul>
-
-      <div class="d-flex">
-        @if (isAuthenticated()) {
-        <div class="d-flex align-items-center">
-          <span class="badge bg-primary me-2"
-            >Level {{ currentUser()?.level }}</span
-          >
-          <span class="me-3">{{ currentUser()?.username }}</span>
-          <button class="btn btn-outline-primary btn-sm" (click)="logout()">
-            Logout
-          </button>
-        </div>
-        } @else {
-        <a class="btn btn-outline-primary me-2" routerLink="/auth/login"
-          >Login</a
-        >
-        <a class="btn btn-primary" routerLink="/auth/register">Register</a>
-        }
-      </div>
-    </div>
   </div>
-</nav>
+  }
+</header>

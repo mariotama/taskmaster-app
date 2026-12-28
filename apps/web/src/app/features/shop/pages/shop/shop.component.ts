@@ -8,12 +8,13 @@ import {
   EquipmentType,
   Rarity,
 } from '../../../../shared/models/equipment.model';
+import { ItemArtComponent } from '../../../../shared/components/item-art/item-art.component';
 import { AuthService } from '../../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-shop',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ItemArtComponent],
   templateUrl: './shop.component.html',
   styleUrls: ['./shop.component.scss'],
 })
@@ -25,7 +26,7 @@ export class ShopComponent implements OnInit {
   // Signals
   equipment = signal<Equipment[]>([]);
   filteredEquipment = signal<Equipment[]>([]);
-  walletBalance = signal<number>(0);
+  walletBalance = this.walletService.coins;
   isLoading = signal<boolean>(true);
   currentFilter = signal<string>('all');
   errorMessage = signal<string>('');
@@ -35,9 +36,15 @@ export class ShopComponent implements OnInit {
   // User info
   userLevel = this.authService.currentUser()?.level || 1;
 
-  // Enum mappings for template
-  equipmentTypes = EquipmentType;
-  rarities = Rarity;
+  filters = [
+    { value: 'all', label: 'All Items' },
+    { value: EquipmentType.HEAD, label: 'Head' },
+    { value: EquipmentType.BODY, label: 'Body' },
+    { value: EquipmentType.ACCESSORY, label: 'Accessory' },
+    { value: Rarity.COMMON, label: 'Common' },
+    { value: Rarity.RARE, label: 'Rare' },
+    { value: Rarity.EPIC, label: 'Epic' },
+  ];
 
   ngOnInit(): void {
     this.loadData();
@@ -46,9 +53,6 @@ export class ShopComponent implements OnInit {
   loadData(): void {
     // Load wallet information
     this.walletService.getWallet().subscribe({
-      next: (wallet) => {
-        this.walletBalance.set(wallet.coins);
-      },
       error: (err) => {
         console.error('Error loading wallet', err);
       },
