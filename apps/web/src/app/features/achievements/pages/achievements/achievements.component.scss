@@ -1,0 +1,54 @@
+.achievement-progress {
+  padding: 1rem;
+
+  &-title {
+    font-weight: 600;
+    color: #333;
+  }
+
+  &-percentage {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  &-bar {
+    height: 10px;
+    border-radius: 5px;
+  }
+}
+
+.category-card {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 1.25rem 1rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  height: 100%;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .category-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .category-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .category-progress {
+    font-size: 0.9rem;
+    color: #6c757d;
+  }
+}
+
+// Animation for achievements
+@keyframes unlockGlow {
+  0% { box-shadow: 0 0 5px rgba(255, 193, 7, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(255, 193, 7, 0.8); }
+  100% { box-shadow: 0 0 5px rgba(255, 193, 7, 0.5); }
+}
