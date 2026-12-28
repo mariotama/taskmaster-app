@@ -18,7 +18,7 @@ Each spec describes what TaskMaster must do, not how it is coded. No change in b
 
 ## The "Today" column
 
-It shows how the imported code behaves, tested against a local API with PostgreSQL 16 on 28 December 2026.
+It shows how the code behaves now. The first results come from running the imported code against a local API with PostgreSQL 16 on 28 December 2026; each fix updates its own row.
 
 - **Pass** and **Fail:** checked by running it.
 - **Fail (code):** seen by reading the code, not run.
