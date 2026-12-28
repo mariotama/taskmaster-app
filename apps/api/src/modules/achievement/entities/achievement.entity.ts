@@ -1,4 +1,10 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  ManyToOne,
+  Index,
+} from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 
 /**
@@ -25,6 +31,7 @@ export class Achievement {
   @Column({ nullable: true })
   unlockedAt: Date;
 
+  @Index()
   @ManyToOne(() => User, (user) => user.achievements, { onDelete: 'CASCADE' })
   user: User;
 }

@@ -19,6 +19,7 @@ TaskMaster is a gamified to-do app: completing tasks earns XP and coins to level
 | E2E | Playwright | 17 | Registration, login, tasks and shop in the browser |
 | E2E | Cypress | 4 | The main flows, on the same image as the demo |
 | API | Playwright | 68 | Business rules, permissions, validation and simultaneous requests |
+| Load | k6 | 1 | Response times with a year of data and 50 people a second |
 | Integration | Jest and PostgreSQL | 3 | What only a real database can show, such as locks |
 | Unit | Jest | 7 | Calculations, such as level-ups |
 
@@ -35,6 +36,7 @@ Each one now has tests that fail if it comes back.
 | Achievements never unlocked: the API looked for names that did not exist | [ce9d421](https://github.com/mariotama/taskmaster-app/commit/ce9d421) |
 | Of eight simultaneous purchases of one item, seven were accepted and one was charged | [d73a73c](https://github.com/mariotama/taskmaster-app/commit/d73a73c) |
 | Daily tasks changed day at midnight UTC, not in the user's time zone | [f15685f](https://github.com/mariotama/taskmaster-app/commit/f15685f) |
+| With a year of data, the API could not keep up with 50 people a second: the tables had no indexes on their foreign keys | [#4](https://github.com/mariotama/taskmaster-app/pull/4) |
 
 ## How I work
 
@@ -82,11 +84,20 @@ npm test
 
 `npm run open` opens the Cypress app instead.
 
+For the k6 load test, run this in the root folder. It needs only Docker:
+
+```bash
+docker compose run --build --rm k6
+```
+
+It adds 1,000 made-up users to your local database. `docker compose down -v` deletes all the local data, including them.
+
 ## Structure
 
 - [`apps/api`](apps/api): NestJS and PostgreSQL, with its unit and integration tests
 - [`apps/web`](apps/web): Angular
 - [`tests`](tests): API and E2E tests with Playwright
 - [`cypress`](cypress): the main flows with Cypress
+- [`performance`](performance): load test with k6
 - [`specs`](specs): what the app must do, with acceptance criteria
 - [`docs/adr`](docs/adr): technical decisions

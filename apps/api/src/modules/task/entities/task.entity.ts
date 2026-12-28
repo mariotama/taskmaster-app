@@ -5,6 +5,7 @@ import {
   ManyToOne,
   OneToMany,
   CreateDateColumn,
+  Index,
 } from 'typeorm';
 import { User } from '../../user/entities/user.entity';
 import { TaskCompletion } from './task-completion.entity';
@@ -43,6 +44,7 @@ export class Task {
   @CreateDateColumn()
   createdAt: Date;
 
+  @Index()
   @ManyToOne(() => User, (user) => user.tasks, { onDelete: 'CASCADE' })
   user: User;
 

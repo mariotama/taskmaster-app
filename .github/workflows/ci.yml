@@ -167,3 +167,25 @@ jobs:
           path: cypress/screenshots
           if-no-files-found: ignore
           retention-days: 14
+
+  load-test:
+    name: Load test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: performance/package-lock.json
+      # k6 runs TypeScript but does not check its types
+      - run: npm ci
+        working-directory: performance
+      - run: npm run typecheck
+        working-directory: performance
+      - name: Run k6 against an API with a year of data
+        run: docker compose run --build --rm k6
+      - name: Show the API log
+        if: failure()
+        run: docker compose logs --tail 200 api

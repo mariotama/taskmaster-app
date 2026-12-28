@@ -4,6 +4,7 @@ import {
   PrimaryGeneratedColumn,
   ManyToOne,
   CreateDateColumn,
+  Index,
 } from 'typeorm';
 import { Task } from './task.entity';
 import { User } from '../../user/entities/user.entity';
@@ -26,6 +27,7 @@ export class TaskCompletion {
   @Column({ default: 0 })
   coinsEarned: number;
 
+  @Index()
   @ManyToOne(() => Task, (task) => task.completions, {
     nullable: false,
     onDelete: 'CASCADE',
@@ -33,6 +35,7 @@ export class TaskCompletion {
   })
   task: Task;
 
+  @Index()
   @ManyToOne(() => User, { nullable: false, onDelete: 'CASCADE' })
   user: User;
 }
