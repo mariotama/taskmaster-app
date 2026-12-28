@@ -8,6 +8,7 @@ import {
   TaskCompletion,
   TaskType,
 } from '../../../../shared/models/task.model';
+import { TaskService } from '../../services/task.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -20,6 +21,7 @@ import { ActivatedRoute } from '@angular/router';
 export class TaskListComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private apiService = inject(ApiService);
+  private taskService = inject(TaskService);
 
   tasks = signal<Task[]>([]);
   filteredTasks = signal<Task[]>([]);
@@ -40,7 +42,7 @@ export class TaskListComponent implements OnInit {
 
   loadTasks(): void {
     this.isLoading.set(true);
-    this.apiService.get<Task[]>('tasks').subscribe({
+    this.taskService.getAllTasks().subscribe({
       next: (data) => {
         this.tasks.set(data);
         this.applyFilter(this.currentFilter());
@@ -77,7 +79,7 @@ export class TaskListComponent implements OnInit {
 
   deleteTask(id: number): void {
     if (confirm('Are you sure you want to delete this task?')) {
-      this.apiService.delete(`tasks/${id}`).subscribe({
+      this.taskService.deleteTask(id).subscribe({
         next: () => {
           this.tasks.update((tasks) => tasks.filter((task) => task.id !== id));
           this.applyFilter(this.currentFilter());

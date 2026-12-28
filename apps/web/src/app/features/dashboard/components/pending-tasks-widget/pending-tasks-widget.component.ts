@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../../core/http/api.service';
 import { Task, TaskType } from '../../../../shared/models/task.model';
+import { TaskService } from '../../../tasks/services/task.service';
 
 @Component({
   selector: 'app-pending-tasks-widget',
@@ -13,6 +14,7 @@ import { Task, TaskType } from '../../../../shared/models/task.model';
 })
 export class PendingTasksWidgetComponent implements OnInit {
   private apiService = inject(ApiService);
+  private taskService = inject(TaskService);
 
   tasks = signal<Task[]>([]);
   totalTasks = signal(0);
@@ -25,7 +27,7 @@ export class PendingTasksWidgetComponent implements OnInit {
   loadPendingTasks(): void {
     this.isLoading.set(true);
 
-    this.apiService.get<Task[]>('tasks').subscribe({
+    this.taskService.getAllTasks().subscribe({
       next: (allTasks) => {
         const today = new Date();
         today.setHours(0, 0, 0, 0);

@@ -71,6 +71,52 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  contract-tests:
+    name: Contract tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: taskmaster
+          POSTGRES_PASSWORD: taskmaster
+          POSTGRES_DB: taskmaster
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U taskmaster"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/*/package-lock.json
+      - run: npm ci
+        working-directory: apps/web
+      - name: Generate the contract from the web
+        run: npm run test:contract
+        working-directory: apps/web
+      - name: "AC-CONTRACT-03: the contract in the repository is up to date"
+        run: |
+          git add --intent-to-add contracts
+          git diff --exit-code contracts
+      - run: npm ci
+        working-directory: apps/api
+      - name: Check the API against the contract
+        run: npm run test:contract
+        working-directory: apps/api
+        env:
+          DB_HOST: localhost
+          DB_USERNAME: taskmaster
+          DB_PASSWORD: taskmaster
+          DB_NAME: taskmaster
+          JWT_SECRET: tests-only
+
   api-tests:
     name: API tests
     runs-on: ubuntu-latest

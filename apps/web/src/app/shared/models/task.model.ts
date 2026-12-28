@@ -22,6 +22,18 @@ export interface Task {
 }
 
 /**
+ * What the task form sends to create or change a task
+ */
+export interface TaskInput {
+  title: string;
+  description: string;
+  type: TaskType;
+  xpReward: number;
+  coinReward: number;
+  dueDate: string | null;
+}
+
+/**
  * Interface representing a completed task record
  */
 export interface TaskCompletion {

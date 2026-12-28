@@ -9,6 +9,7 @@ Each spec describes what TaskMaster must do, not how it is coded. No change in b
 | [003](003-progression.md) | Progression and achievements | Implemented |
 | [004](004-shop.md) | Wallet and shop | Implemented |
 | [005](005-performance.md) | Performance | Implemented |
+| [006](006-contract.md) | Contract between the web and the API | Implemented |
 
 ## Rules
 

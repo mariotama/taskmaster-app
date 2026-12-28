@@ -7,8 +7,8 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ApiService } from '../../../../core/http/api.service';
-import { TaskType } from '../../../../shared/models/task.model';
+import { TaskInput, TaskType } from '../../../../shared/models/task.model';
+import { TaskService } from '../../services/task.service';
 
 @Component({
   selector: 'app-task-form',
@@ -19,7 +19,7 @@ import { TaskType } from '../../../../shared/models/task.model';
 })
 export class TaskFormComponent implements OnInit {
   private fb = inject(FormBuilder);
-  private apiService = inject(ApiService);
+  private taskService = inject(TaskService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -66,8 +66,8 @@ export class TaskFormComponent implements OnInit {
 
   loadTask(id: number): void {
     this.isLoading.set(true);
-    this.apiService.get(`tasks/${id}`).subscribe({
-      next: (task: any) => {
+    this.taskService.getTaskById(id).subscribe({
+      next: (task) => {
         // Formatting the due date to a string in 'YYYY-MM-DD' format
         let formattedDueDate = '';
         if (task.dueDate) {
@@ -105,7 +105,7 @@ export class TaskFormComponent implements OnInit {
     this.errorMessage.set('');
 
     const formData = this.taskForm.value;
-    const taskData = {
+    const taskData: TaskInput = {
       ...formData,
       dueDate: formData.dueDate || null,
     };
@@ -113,12 +113,12 @@ export class TaskFormComponent implements OnInit {
     console.log('Submitting task data:', taskData);
 
     if (this.isEditMode()) {
-      this.apiService.patch(`tasks/${this.taskId()}`, taskData).subscribe({
+      this.taskService.updateTask(this.taskId()!, taskData).subscribe({
         next: () => this.handleSuccess('Task updated successfully!'),
         error: (error) => this.handleError('Failed to update task', error),
       });
     } else {
-      this.apiService.post('tasks', taskData).subscribe({
+      this.taskService.createTask(taskData).subscribe({
         next: () => this.handleSuccess('Task created successfully!'),
         error: (error) => this.handleError('Failed to create task', error),
       });
