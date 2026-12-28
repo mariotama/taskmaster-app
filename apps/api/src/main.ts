@@ -6,18 +6,29 @@ if (!globalThis.crypto) {
 import { NestFactory, Reflector } from '@nestjs/core';
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 import { setupSwagger } from './common/swagger/swagger.config';
+import { serveWeb } from './common/web/serve-web';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const configService = app.get(ConfigService);
 
   // Helmet for HTTP security
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        // The achievement and equipment images are on Cloudinary
+        directives: {
+          imgSrc: ["'self'", 'data:', 'https://res.cloudinary.com'],
+        },
+      },
+    }),
+  );
 
   // CORS for frontend
   app.enableCors({
@@ -53,6 +64,12 @@ async function bootstrap() {
 
   // Config Swagger for documentation
   setupSwagger(app);
+
+  // The demo serves the web and the API from the same address
+  const webRoot = configService.get<string>('WEB_ROOT');
+  if (webRoot) {
+    serveWeb(app, webRoot);
+  }
 
   // Init server
   const port = configService.get<number>('PORT', 3000);

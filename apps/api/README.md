@@ -9,7 +9,7 @@ Final project of my Web Application Development degree (DAW, 2025). The Angular 
 ## Features
 
 - **Auth:** register and login with JWT (Passport), passwords hashed with bcrypt.
-- **Tasks:** daily tasks and missions, full CRUD, completion history and stats. Daily tasks reset at midnight with scheduled jobs per time zone.
+- **Tasks:** daily tasks and missions, full CRUD, completion history and stats. Daily tasks are available again after midnight in the user's time zone.
 - **Progression:** XP and coins per completed task, multiple level-ups at once, bonuses from equipped items.
 - **Economy:** wallet with transaction history and summary.
 - **Shop:** equipment catalog by rarity (common, rare, epic), purchase, inventory, equip and unequip.
@@ -76,7 +76,3 @@ npm run migration:generate -- src/database/migrations/DescribeTheChange
 npm run test       # unit tests
 npm run test:integration   # integration tests, need PostgreSQL
 ```
-
-## Status
-
-The project was deployed on Railway for the degree presentation. The public demo is currently offline. Run it locally with the steps above.

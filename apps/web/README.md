@@ -6,8 +6,6 @@ Final project of my Web Application Development degree (DAW, 2025). The REST API
 
 ![Angular](https://img.shields.io/badge/Angular-19-DD0031?logo=angular) ![NgRx](https://img.shields.io/badge/NgRx-BA2BD2?logo=ngrx) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
 
-<!-- Add 2 or 3 screenshots here: dashboard, tasks and shop -->
-
 ## Features
 
 - Register and login, with protected routes and JWT stored and sent automatically.
@@ -23,7 +21,7 @@ Final project of my Web Application Development degree (DAW, 2025). The REST API
 src/app/
 ├── core/       auth (guard, token and auth services) and HTTP interceptors
 │               (API base URL, JWT, error handling, response transform)
-├── store/      NgRx state for authentication (actions, reducer, effects)
+├── store/      NgRx setup for authentication; the components use services and signals
 ├── features/   auth · dashboard · tasks · shop · achievements (lazy-loaded routes)
 └── shared/     models, services, validators and reusable components
 ```
@@ -41,10 +39,4 @@ Open `http://localhost:4200`.
 
 ## Tests
 
-```bash
-npx ng test
-```
-
-## Status
-
-The project was deployed on Railway for the degree presentation. The public demo is currently offline. Run it locally with the steps above.
+The web is tested end to end with [Playwright](../../tests) and [Cypress](../../cypress).

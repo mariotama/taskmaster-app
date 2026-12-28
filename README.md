@@ -1,6 +1,46 @@
 # TaskMaster
 
-A gamified to-do app: completing tasks earns XP and coins to level up, unlock achievements and buy equipment. It is being rebuilt as a QA automation portfolio project.
+[![CI](https://github.com/mariotama/taskmaster-app/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mariotama/taskmaster-app/actions/workflows/ci.yml)
+
+A QA automation portfolio project by Mario Tamarit. I took the full-stack app from my web development degree, wrote down how it should behave, and tested it with Playwright and Cypress. That exposed real defects, which are now fixed.
+
+TaskMaster is a gamified to-do app: completing tasks earns XP and coins to level up, unlock achievements and buy equipment.
+
+| | |
+| --- | --- |
+| ![Dashboard with level, coins and pending tasks](docs/images/dashboard.png) | ![Task list with daily tasks and missions](docs/images/tasks.png) |
+
+## What is tested
+
+| Level | Tool | Tests | What they check |
+| --- | --- | --- | --- |
+| E2E | Playwright | 16 | Registration, login, tasks and shop in the browser |
+| E2E | Cypress | 4 | The main flows, on the same image as the demo |
+| API | Playwright | 68 | Business rules, permissions, validation and simultaneous requests |
+| Integration | Jest and PostgreSQL | 3 | What only a real database can show, such as locks |
+| Unit | Jest | 7 | Calculations, such as level-ups |
+
+GitHub Actions runs all of them on every pull request.
+
+## Defects found and fixed
+
+Each one now has tests that fail if it comes back.
+
+| Defect | Fix |
+| --- | --- |
+| Registering and logging in returned the password hash | [#5](https://github.com/mariotama/taskmaster-app/pull/5) |
+| Any user could list and delete other users | [#6](https://github.com/mariotama/taskmaster-app/pull/6) |
+| Achievements never unlocked: the API looked for names that did not exist | [#8](https://github.com/mariotama/taskmaster-app/pull/8) |
+| Of eight simultaneous purchases of one item, seven were accepted and one was charged | [#9](https://github.com/mariotama/taskmaster-app/pull/9) |
+| Daily tasks changed day at midnight UTC, not in the user's time zone | [#10](https://github.com/mariotama/taskmaster-app/pull/10) |
+
+## How I work
+
+1. **Spec first.** Each rule is a criterion with a permanent ID, such as `AC-SHOP-03`, in [`specs`](specs).
+2. **A test that fails.** Its title starts with that ID, so a red test points to the broken rule.
+3. **The fix,** in the same pull request, once CI has shown the failure.
+
+Technical decisions and their alternatives are in [`docs/adr`](docs/adr), including [why there are two E2E tools](docs/adr/0003-playwright-and-cypress.md).
 
 ## Run it
 
@@ -17,9 +57,9 @@ Register any user to start, or log in as the local admin: `admin@example.com` / 
 
 Ports and credentials have local defaults. To change them, copy `.env.example` to `.env`.
 
-## Tests
+## Run the tests
 
-With the app running:
+With the app running, for Playwright:
 
 ```bash
 cd tests
@@ -28,9 +68,9 @@ npx playwright install chromium
 npm test
 ```
 
-To run only one kind of test, use `npm test -- --project=api` or `--project=e2e`. `npm run report` opens the last report. GitHub Actions runs the same tests on every pull request.
+Add `-- --project=api` or `-- --project=e2e` to run only one kind. `npm run report` opens the last report.
 
-The four main flows also run with Cypress:
+For Cypress, which uses your installed Chrome:
 
 ```bash
 cd cypress
@@ -38,15 +78,13 @@ npm ci
 npm test
 ```
 
-It uses your installed Chrome. `npm run open` opens the Cypress app instead. [ADR 0003](docs/adr/0003-playwright-and-cypress.md) explains why there are two tools.
-
-Each test title starts with the ID of the criterion it checks, such as `AC-AUTH-02`. The criteria are in [`specs`](specs).
+`npm run open` opens the Cypress app instead.
 
 ## Structure
 
-- [`apps/api`](apps/api): NestJS and PostgreSQL
+- [`apps/api`](apps/api): NestJS and PostgreSQL, with its unit and integration tests
 - [`apps/web`](apps/web): Angular
 - [`tests`](tests): API and E2E tests with Playwright
 - [`cypress`](cypress): the main flows with Cypress
 - [`specs`](specs): what the app must do, with acceptance criteria
-- [`docs/adr`](docs/adr): technical decisions and their alternatives
+- [`docs/adr`](docs/adr): technical decisions

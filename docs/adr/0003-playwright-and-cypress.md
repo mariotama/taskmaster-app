@@ -1,6 +1,6 @@
 # ADR 0003. Playwright as the main tool, with a small Cypress suite
 
-**Date:** 28 December 2026 · **Status:** proposed
+**Date:** 28 December 2026 · **Status:** accepted
 
 ## Context
 

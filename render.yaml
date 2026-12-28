@@ -1,0 +1,18 @@
+# Render Blueprint for the public demo. The database is on Neon.
+services:
+  - type: web
+    name: taskmaster-app
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/v1
+    # Deploys main only when CI has passed
+    autoDeployTrigger: checksPass
+    envVars:
+      # Render asks for this value when the Blueprint is created
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: 1d
